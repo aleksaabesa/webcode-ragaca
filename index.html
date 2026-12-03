@@ -1,0 +1,1831 @@
+<!DOCTYPE HTML>
+<!--
+    Massively by HTML5 UP
+    html5up.net | @ajlkn
+    Free for personal and commercial use under the CCA 3.0 license
+-->
+<html>
+    <head>
+        <title>WebCode Academy - პროგრამირების აკადემია</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+        <link rel="stylesheet" href="assets/css/main.css" />
+        <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+        <style>
+            :root {
+                --wc-accent: #18bfef;
+                --wc-accent-2: #a855f7;
+            }
+
+            /* =========================================================
+               1. სუპერ-ეფექტური საიტის გახსნის ანიმაცია (2 წამი)
+               ========================================================= */
+            #wc-loader {
+                position: fixed;
+                inset: 0;
+                z-index: 999999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                transition: visibility 0.8s ease;
+            }
+            #wc-loader.hide {
+                visibility: hidden;
+                pointer-events: none;
+            }
+            .wc-curtain-top, .wc-curtain-bottom {
+                position: absolute;
+                left: 0;
+                width: 100%;
+                height: 50.5%;
+                background: radial-gradient(circle at center, #0f172a 0%, #050811 100%);
+                z-index: 1;
+                transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+            }
+            .wc-curtain-top { top: 0; border-bottom: 1px solid rgba(24, 191, 239, 0.45); }
+            .wc-curtain-bottom { bottom: 0; border-top: 1px solid rgba(168, 85, 247, 0.45); }
+            #wc-loader.hide .wc-curtain-top { transform: translateY(-102%); }
+            #wc-loader.hide .wc-curtain-bottom { transform: translateY(102%); }
+
+            #wc-matrix-canvas {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                opacity: 0.4;
+                transition: opacity 0.35s ease;
+            }
+            #wc-loader.hide #wc-matrix-canvas,
+            #wc-loader.hide .wc-loader-center {
+                opacity: 0;
+                transform: scale(1.15);
+            }
+            .wc-loader-center {
+                position: relative;
+                z-index: 3;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 20px;
+                transition: opacity 0.35s ease, transform 0.45s ease;
+            }
+            .wc-orbit-system {
+                position: relative;
+                width: 120px;
+                height: 120px;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .wc-orbit {
+                position: absolute;
+                border-radius: 50%;
+                border: 2px solid transparent;
+            }
+            .wc-orbit-1 {
+                inset: 0;
+                border-top-color: var(--wc-accent);
+                border-bottom-color: #38bdf8;
+                box-shadow: 0 0 25px rgba(24, 191, 239, 0.55);
+                animation: wcSpin 1.2s linear infinite;
+            }
+            .wc-orbit-2 {
+                inset: 13px;
+                border-left-color: var(--wc-accent-2);
+                border-right-color: #ec4899;
+                animation: wcSpinReverse 1.6s linear infinite;
+            }
+            .wc-orbit-3 {
+                inset: 26px;
+                border-top-color: #22d3ee;
+                border-left-color: #10b981;
+                animation: wcSpin 0.9s linear infinite;
+            }
+            .wc-core-logo {
+                font-family: monospace;
+                font-size: 1.35rem;
+                font-weight: 900;
+                color: #ffffff;
+                text-shadow: 0 0 15px var(--wc-accent), 0 0 30px var(--wc-accent-2);
+                animation: wcPulseCore 1s ease-in-out infinite alternate;
+            }
+            .wc-brand-glitch {
+                font-size: 1.95rem;
+                font-weight: 900;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                background: linear-gradient(90deg, #ffffff, var(--wc-accent), var(--wc-accent-2), var(--wc-accent), #ffffff);
+                background-size: 200% auto;
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                -webkit-text-fill-color: transparent;
+                animation: wcGradientFlow 2s linear infinite;
+                margin-bottom: 8px;
+            }
+            .wc-code-subtitle {
+                font-family: monospace;
+                font-size: 0.92rem;
+                color: #38bdf8;
+                letter-spacing: 0.1em;
+                margin-bottom: 16px;
+            }
+            .wc-energy-bar {
+                width: 250px;
+                height: 5px;
+                background: rgba(255, 255, 255, 0.12);
+                border-radius: 99px;
+                overflow: hidden;
+            }
+            .wc-energy-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, var(--wc-accent), var(--wc-accent-2), #22d3ee);
+                animation: wcEnergyLoad 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+            @keyframes wcSpin { to { transform: rotate(360deg); } }
+            @keyframes wcSpinReverse { to { transform: rotate(-360deg); } }
+            @keyframes wcPulseCore {
+                from { transform: scale(0.92); opacity: 0.85; }
+                to { transform: scale(1.1); opacity: 1; }
+            }
+            @keyframes wcGradientFlow { to { background-position: 200% center; } }
+            @keyframes wcEnergyLoad { to { width: 100%; } }
+
+            /* =========================================================
+               2. რეგისტრაციის სუპერ-ანიმირებული ფანჯარა
+               ========================================================= */
+            #wc-reg-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(5, 8, 17, 0.84);
+                backdrop-filter: blur(10px);
+                z-index: 999995;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+            #wc-reg-overlay.open {
+                display: flex;
+                animation: wcFadeIn 0.4s ease;
+            }
+            #wc-reg-card {
+                position: relative;
+                width: 100%;
+                max-width: 470px;
+                background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 100%);
+                color: #ffffff;
+                border-radius: 16px;
+                padding: 36px 30px 28px;
+                border: 1px solid rgba(24, 191, 239, 0.45);
+                box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(24, 191, 239, 0.25);
+                overflow: hidden;
+                animation: wcRegEntrance 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            #wc-reg-card::before {
+                content: "";
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: conic-gradient(from 0deg, transparent, rgba(24, 191, 239, 0.22), transparent 35%);
+                animation: wcSpin 7s linear infinite;
+                pointer-events: none;
+            }
+            .wc-reg-inner {
+                position: relative;
+                z-index: 2;
+            }
+            .wc-reg-icon-wrap {
+                width: 68px;
+                height: 68px;
+                margin: 0 auto 14px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--wc-accent), var(--wc-accent-2));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.9rem;
+                box-shadow: 0 0 25px rgba(24, 191, 239, 0.55);
+                animation: wcBounceFloat 2.4s ease-in-out infinite;
+            }
+            .wc-reg-title {
+                text-align: center;
+                font-size: 1.55rem;
+                font-weight: 900;
+                margin: 0 0 6px 0;
+                color: #ffffff !important;
+                letter-spacing: 0.04em;
+            }
+            .wc-reg-sub {
+                text-align: center;
+                font-size: 0.88rem;
+                color: #cbd5e1 !important;
+                margin-bottom: 20px;
+            }
+            .wc-reg-field {
+                margin-bottom: 13px;
+                opacity: 0;
+                transform: translateX(-18px);
+                animation: wcSlideField 0.5s ease forwards;
+            }
+            .wc-reg-field:nth-child(1) { animation-delay: 0.12s; }
+            .wc-reg-field:nth-child(2) { animation-delay: 0.22s; }
+            .wc-reg-field:nth-child(3) { animation-delay: 0.32s; }
+            .wc-reg-field:nth-child(4) { animation-delay: 0.42s; }
+
+            .wc-reg-input, .wc-reg-select {
+                width: 100%;
+                padding: 11px 14px;
+                border-radius: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.22);
+                background: rgba(15, 23, 42, 0.85);
+                color: #ffffff !important;
+                font-size: 0.92rem;
+                transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+            }
+            .wc-reg-input:focus, .wc-reg-select:focus {
+                outline: none;
+                border-color: var(--wc-accent);
+                box-shadow: 0 0 16px rgba(24, 191, 239, 0.4);
+                transform: scale(1.01);
+            }
+            .wc-reg-btns {
+                display: flex;
+                gap: 10px;
+                margin-top: 18px;
+            }
+            .wc-reg-submit {
+                flex: 1;
+                background: linear-gradient(90deg, var(--wc-accent), var(--wc-accent-2)) !important;
+                color: #ffffff !important;
+                border: none !important;
+                font-weight: 800;
+                border-radius: 8px;
+            }
+            .wc-reg-skip {
+                background: rgba(255, 255, 255, 0.1) !important;
+                color: #e2e8f0 !important;
+                border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                border-radius: 8px;
+            }
+            .wc-reg-success-anim {
+                text-align: center;
+                padding: 25px 10px;
+                animation: wcPopBox 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .wc-checkmark-circle {
+                width: 78px;
+                height: 78px;
+                border-radius: 50%;
+                background: #10b981;
+                color: #ffffff;
+                font-size: 2.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 16px;
+                box-shadow: 0 0 30px rgba(16, 185, 129, 0.65);
+                animation: wcPulseCore 0.8s ease infinite alternate;
+            }
+
+            /* მომხმარებლის მისასალმებელი ბეიჯი ზედა კუთხეში */
+            #wc-user-pill {
+                position: fixed;
+                top: 16px;
+                right: 16px;
+                z-index: 99940;
+                background: rgba(15, 23, 42, 0.9);
+                color: #ffffff;
+                border: 1px solid var(--wc-accent);
+                padding: 7px 14px;
+                border-radius: 99px;
+                font-size: 0.82rem;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+                cursor: pointer;
+                transition: transform 0.25s ease, box-shadow 0.25s ease;
+            }
+            #wc-user-pill:hover {
+                transform: translateY(-2px) scale(1.03);
+                box-shadow: 0 10px 26px rgba(24, 191, 239, 0.35);
+            }
+
+            @keyframes wcRegEntrance {
+                0% { opacity: 0; transform: perspective(900px) rotateX(18deg) scale(0.82) translateY(35px); }
+                100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1) translateY(0); }
+            }
+            @keyframes wcSlideField {
+                to { opacity: 1; transform: translateX(0); }
+            }
+            @keyframes wcBounceFloat {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-7px); }
+            }
+
+            /* =========================================================
+               3. სეთინგების (Settings) მოდული
+               ========================================================= */
+            #wc-settings-drawer {
+                position: fixed;
+                top: 0;
+                right: -360px;
+                width: 330px;
+                max-width: 90vw;
+                height: 100vh;
+                background: #0f172a;
+                color: #ffffff;
+                z-index: 99992;
+                padding: 26px 22px;
+                box-shadow: -15px 0 45px rgba(0, 0, 0, 0.55);
+                border-left: 1px solid rgba(24, 191, 239, 0.35);
+                transition: right 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+                overflow-y: auto;
+            }
+            #wc-settings-drawer.open {
+                right: 0;
+            }
+            .wc-set-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+                padding-bottom: 12px;
+                margin-bottom: 18px;
+            }
+            .wc-set-header h3 {
+                margin: 0;
+                color: #ffffff !important;
+                font-size: 1.15rem;
+            }
+            .wc-set-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 12px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                font-size: 0.9rem;
+            }
+            .wc-switch {
+                position: relative;
+                width: 46px;
+                height: 24px;
+                background: rgba(255, 255, 255, 0.2);
+                border-radius: 99px;
+                cursor: pointer;
+                transition: background 0.3s ease;
+            }
+            .wc-switch::after {
+                content: "";
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                width: 18px;
+                height: 18px;
+                background: #ffffff;
+                border-radius: 50%;
+                transition: transform 0.3s ease;
+            }
+            .wc-switch.on {
+                background: var(--wc-accent);
+            }
+            .wc-switch.on::after {
+                transform: translateX(22px);
+            }
+            .wc-color-dots {
+                display: flex;
+                gap: 10px;
+                margin-top: 8px;
+            }
+            .wc-color-dot {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                cursor: pointer;
+                border: 2px solid #ffffff;
+                transition: transform 0.2s ease;
+            }
+            .wc-color-dot:hover {
+                transform: scale(1.2);
+            }
+
+            /* =========================================================
+               4. ფონური ნაწილაკების Canvas და ანიმაციები ყველაფერზე
+               ========================================================= */
+            #wc-ambient-bg {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                opacity: 0.45;
+            }
+            #wrapper {
+                position: relative;
+                z-index: 2;
+            }
+            ::selection {
+                background: var(--wc-accent);
+                color: #ffffff;
+            }
+            ::-webkit-scrollbar { width: 10px; }
+            ::-webkit-scrollbar-track { background: #1e252d; }
+            ::-webkit-scrollbar-thumb {
+                background: linear-gradient(180deg, var(--wc-accent), var(--wc-accent-2));
+                border-radius: 5px;
+            }
+
+            /* ზედა სქროლვის ზოლი */
+            #wc-scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 4px;
+                width: 0%;
+                background: linear-gradient(90deg, var(--wc-accent), var(--wc-accent-2), #ec4899);
+                z-index: 99980;
+                box-shadow: 0 0 12px rgba(24, 191, 239, 0.8);
+            }
+
+            /* კურსორის ნათება */
+            #wc-cursor-glow {
+                position: fixed;
+                width: 320px;
+                height: 320px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(24, 191, 239, 0.14) 0%, rgba(168, 85, 247, 0.05) 50%, transparent 72%);
+                pointer-events: none;
+                transform: translate(-50%, -50%);
+                z-index: 9985;
+            }
+
+            /* Intro და Header ანიმაციები */
+            #intro h1 {
+                animation: wcTitleFloat 3.6s ease-in-out infinite;
+                text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+            }
+            #intro p {
+                animation: wcFadeIn 1.4s ease;
+            }
+            #header .logo {
+                transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.3s ease !important;
+            }
+            #header .logo:hover {
+                transform: scale(1.05);
+                border-color: var(--wc-accent) !important;
+                box-shadow: 0 0 25px rgba(24, 191, 239, 0.4);
+            }
+            #nav ul.links li a {
+                transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease !important;
+            }
+            #nav ul.links li a:hover {
+                transform: translateY(-2px);
+            }
+            #nav ul.icons li a, #footer ul.icons li a {
+                transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease !important;
+            }
+            #nav ul.icons li a:hover, #footer ul.icons li a:hover {
+                transform: translateY(-4px) rotate(10deg) scale(1.2);
+                color: var(--wc-accent) !important;
+            }
+
+            @keyframes wcTitleFloat {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-7px); }
+            }
+
+            /* ვიზუალური პოსტერები სურათების ნაცვლად */
+            .wc-art-banner {
+                width: 100%;
+                height: 230px;
+                border-radius: 8px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                color: #ffffff;
+                text-align: center;
+                padding: 20px;
+                margin: 18px 0;
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+                transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+            }
+            .wc-art-banner.main-banner {
+                height: 310px;
+                background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+            }
+            .wc-art-banner:hover {
+                transform: translateY(-6px) scale(1.015);
+                box-shadow: 0 22px 45px rgba(24, 191, 239, 0.28);
+            }
+            .wc-art-banner::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at top right, rgba(24, 191, 239, 0.32), transparent 60%);
+                pointer-events: none;
+            }
+            .wc-art-banner::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 60%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+                transform: skewX(-25deg);
+                animation: wcBannerShine 4.5s infinite;
+            }
+            @keyframes wcBannerShine {
+                0%, 60% { left: -100%; }
+                100% { left: 160%; }
+            }
+            .wc-art-icon {
+                font-size: 2.6rem;
+                margin-bottom: 10px;
+                filter: drop-shadow(0 0 12px rgba(24, 191, 239, 0.6));
+                animation: wcBounceFloat 3s ease-in-out infinite;
+            }
+            .wc-art-title {
+                font-size: 1.25rem;
+                font-weight: 900;
+                letter-spacing: 0.06em;
+                color: #ffffff;
+            }
+            .wc-art-sub {
+                font-size: 0.85rem;
+                color: #bae6fd;
+                margin-top: 4px;
+            }
+
+            /* ბარათების 3D დახრა და ანიმაცია */
+            #main > .posts > article {
+                transition: transform 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+            }
+            body.wc-no-anim * {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            /* =========================================================
+               5. სუპერ-კონკურსის სექცია (WebCode Competition)
+               ========================================================= */
+            #wc-competition-section {
+                margin: 30px 0;
+                padding: 36px 28px;
+                border-radius: 12px;
+                background: linear-gradient(145deg, #090d16 0%, #111827 55%, #1e1b4b 100%);
+                color: #ffffff;
+                border: 1px solid rgba(24, 191, 239, 0.35);
+                box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+                position: relative;
+                overflow: hidden;
+            }
+            #wc-competition-section h2,
+            #wc-competition-section h3,
+            #wc-competition-section p {
+                color: #ffffff !important;
+            }
+            .wc-comp-badge {
+                display: inline-block;
+                background: linear-gradient(90deg, var(--wc-accent), var(--wc-accent-2));
+                color: #ffffff;
+                padding: 5px 14px;
+                border-radius: 99px;
+                font-size: 0.78rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                margin-bottom: 12px;
+                animation: wcPulseCore 1.5s ease-in-out infinite alternate;
+            }
+            .wc-comp-timer-box {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin: 18px 0 24px;
+            }
+            .wc-time-pill {
+                background: rgba(255, 255, 255, 0.07);
+                border: 1px solid rgba(24, 191, 239, 0.35);
+                border-radius: 8px;
+                padding: 10px 16px;
+                min-width: 85px;
+                text-align: center;
+                transition: transform 0.25s ease;
+            }
+            .wc-time-pill:hover {
+                transform: translateY(-3px) scale(1.05);
+            }
+            .wc-time-num {
+                display: block;
+                font-size: 1.45rem;
+                font-weight: 900;
+                color: #38bdf8;
+                font-family: monospace;
+            }
+            .wc-time-lbl {
+                font-size: 0.72rem;
+                opacity: 0.8;
+            }
+            .wc-prizes-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+                gap: 14px;
+                margin-bottom: 24px;
+            }
+            .wc-prize-card {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 8px;
+                padding: 16px;
+                text-align: center;
+                transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            }
+            .wc-prize-card:hover {
+                transform: translateY(-6px) scale(1.02);
+                border-color: var(--wc-accent);
+                box-shadow: 0 12px 26px rgba(24, 191, 239, 0.2);
+            }
+            .wc-prize-place {
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: #fbbf24;
+                margin-bottom: 6px;
+            }
+            .wc-comp-form-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .wc-comp-input {
+                width: 100%;
+                padding: 10px 14px;
+                border-radius: 6px;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                background: rgba(15, 23, 42, 0.85);
+                color: #ffffff !important;
+                font-size: 0.9rem;
+            }
+            .wc-comp-input::placeholder {
+                color: rgba(255, 255, 255, 0.55);
+            }
+            .wc-leaderboard {
+                margin-top: 22px;
+                background: rgba(0, 0, 0, 0.28);
+                border-radius: 8px;
+                padding: 16px;
+            }
+            .wc-leader-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 10px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                font-size: 0.88rem;
+                transition: background 0.25s ease, transform 0.25s ease;
+            }
+            .wc-leader-row:hover {
+                background: rgba(255, 255, 255, 0.06);
+                transform: translateX(4px);
+            }
+            .wc-leader-row:last-child { border-bottom: none; }
+
+            /* ბეიჯები, პროგრეს-ბარები, ღილაკები, Toast და Modal */
+            .wc-course-badge {
+                display: inline-block;
+                margin-top: 8px;
+                padding: 3px 10px;
+                font-size: 0.72rem;
+                font-weight: 700;
+                border-radius: 20px;
+                background: rgba(24, 191, 239, 0.12);
+                color: #0e7490;
+                border: 1px solid rgba(24, 191, 239, 0.35);
+            }
+            .wc-mini-progress {
+                width: 100%;
+                height: 6px;
+                background: rgba(0, 0, 0, 0.08);
+                border-radius: 99px;
+                overflow: hidden;
+                margin: 12px 0;
+            }
+            .wc-mini-progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, var(--wc-accent), var(--wc-accent-2));
+                border-radius: 99px;
+                transition: width 1s ease;
+            }
+            .button {
+                position: relative;
+                overflow: hidden;
+                transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease !important;
+            }
+            .button:hover {
+                transform: translateY(-3px) scale(1.02);
+                box-shadow: 0 10px 22px rgba(24, 191, 239, 0.32) !important;
+            }
+            .wc-ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(24, 191, 239, 0.45);
+                transform: scale(0);
+                animation: wcRippleAnim 0.6s linear;
+                pointer-events: none;
+            }
+            @keyframes wcRippleAnim { to { transform: scale(4); opacity: 0; } }
+
+            .wc-reveal {
+                opacity: 0;
+                transform: translateY(28px) scale(0.98);
+                transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .wc-reveal.visible {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            /* მცურავი ღილაკები */
+            .wc-floating-controls {
+                position: fixed;
+                right: 20px;
+                bottom: 20px;
+                z-index: 99950;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .wc-fab {
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                border: none;
+                background: #1e252d;
+                color: #ffffff !important;
+                font-size: 18px;
+                cursor: pointer;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+                padding: 0;
+            }
+            .wc-fab:hover { transform: scale(1.15) rotate(8deg); background: var(--wc-accent); }
+            #wc-back-top { opacity: 0; pointer-events: none; }
+            #wc-back-top.show { opacity: 1; pointer-events: auto; }
+
+            /* Dark Neon თემა */
+            body.wc-dark-theme #main {
+                background-color: #161b22 !important;
+                color: #e6edf3 !important;
+            }
+            body.wc-dark-theme #main h2 a,
+            body.wc-dark-theme #main h3,
+            body.wc-dark-theme #main p,
+            body.wc-dark-theme #main .date {
+                color: #e6edf3 !important;
+            }
+            body.wc-dark-theme #main .button {
+                box-shadow: inset 0 0 0 2px var(--wc-accent) !important;
+                color: var(--wc-accent) !important;
+            }
+            body.wc-dark-theme #main .button:hover {
+                background-color: var(--wc-accent) !important;
+                color: #ffffff !important;
+            }
+
+            /* შუაში ამოსაგდები Box */
+            #wc-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(5, 8, 17, 0.78);
+                backdrop-filter: blur(6px);
+                z-index: 99990;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+            #wc-modal-backdrop.open { display: flex; }
+            #wc-modal-box {
+                position: relative;
+                background: #ffffff;
+                color: #212931;
+                max-width: 580px;
+                width: 100%;
+                padding: 34px 30px 28px;
+                border-radius: 10px;
+                border-top: 5px solid var(--wc-accent);
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+                text-align: left;
+                animation: wcPopBox 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            #wc-modal-close {
+                position: absolute;
+                top: 12px;
+                right: 16px;
+                background: transparent;
+                border: none;
+                box-shadow: none !important;
+                color: #212931 !important;
+                font-size: 28px;
+                line-height: 1;
+                cursor: pointer;
+                padding: 4px 8px;
+                height: auto !important;
+            }
+            #wc-modal-title { margin: 0 0 12px 0; font-size: 1.38rem; color: #212931; }
+            #wc-modal-content { margin: 0 0 16px 0; line-height: 1.65; color: #334155; }
+            #wc-modal-highlights {
+                list-style: none;
+                padding: 12px 16px;
+                margin: 0 0 18px 0;
+                background: #f8fafc;
+                border-left: 3px solid var(--wc-accent);
+                border-radius: 4px;
+                font-size: 0.9rem;
+            }
+            #wc-modal-highlights li { margin-bottom: 6px; }
+            #wc-modal-highlights li:last-child { margin-bottom: 0; }
+
+            /* Toast */
+            #wc-toast {
+                position: fixed;
+                bottom: 24px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: #0f172a;
+                color: #ffffff;
+                border-left: 4px solid var(--wc-accent);
+                padding: 12px 22px;
+                border-radius: 6px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+                z-index: 999999;
+                font-size: 0.92rem;
+                transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            #wc-toast.show { transform: translateX(-50%) translateY(0); }
+
+            @keyframes wcFadeIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes wcPopBox {
+                from { opacity: 0; transform: scale(0.9) translateY(14px); }
+                to { opacity: 1; transform: scale(1) translateY(0); }
+            }
+        </style>
+    </head>
+    <body class="is-preload">
+
+        <!-- ფონური ნაწილაკები და სქროლვის ზოლი -->
+        <canvas id="wc-ambient-bg"></canvas>
+        <div id="wc-scroll-progress"></div>
+        <div id="wc-cursor-glow"></div>
+
+        <!-- მომხმარებლის სტატუსის ბეიჯი -->
+        <div id="wc-user-pill" title="რეგისტრაცია / პროფილი">
+            <span>👤</span>
+            <span id="wc-user-pill-text">გაიარეთ რეგისტრაცია</span>
+        </div>
+
+        <!-- სუპერ-ანიმაციური საიტის გახსნის ეკრანი -->
+        <div id="wc-loader">
+            <div class="wc-curtain-top"></div>
+            <div class="wc-curtain-bottom"></div>
+            <canvas id="wc-matrix-canvas"></canvas>
+            <div class="wc-loader-center">
+                <div class="wc-orbit-system">
+                    <div class="wc-orbit wc-orbit-1"></div>
+                    <div class="wc-orbit wc-orbit-2"></div>
+                    <div class="wc-orbit wc-orbit-3"></div>
+                    <div class="wc-core-logo">&lt;/&gt;</div>
+                </div>
+                <div class="wc-brand-glitch">WebCode Academy</div>
+                <div class="wc-code-subtitle" id="wc-typewriter">&lt;html&gt; სისტემის გაშვება... &lt;/html&gt;</div>
+                <div class="wc-energy-bar">
+                    <div class="wc-energy-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ანიმირებული რეგისტრაციის ეკრანი -->
+        <div id="wc-reg-overlay">
+            <div id="wc-reg-card">
+                <div class="wc-reg-inner" id="wc-reg-body">
+                    <div class="wc-reg-icon-wrap">🚀</div>
+                    <h2 class="wc-reg-title">გაიარეთ რეგისტრაცია</h2>
+                    <p class="wc-reg-sub">შემოუერთდი WebCode Academy-ს და მიიღე წვდომა კურსებსა და კონკურსზე!</p>
+                    <form id="wc-reg-form">
+                        <div class="wc-reg-field">
+                            <input type="text" class="wc-reg-input" id="wc-reg-name" placeholder="სახელი და გვარი" required />
+                        </div>
+                        <div class="wc-reg-field">
+                            <input type="email" class="wc-reg-input" id="wc-reg-email" placeholder="ელფოსტა (მაგ: student@webcode.ge)" required />
+                        </div>
+                        <div class="wc-reg-field">
+                            <input type="password" class="wc-reg-input" id="wc-reg-pass" placeholder="შექმენით პაროლი" required />
+                        </div>
+                        <div class="wc-reg-field">
+                            <select class="wc-reg-select" id="wc-reg-course">
+                                <option value="HTML + CSS სრული კურსი">აირჩიე მიმართულება: HTML + CSS სრული კურსი</option>
+                                <option value="HTML5 საფუძვლები">კურსი №1: HTML5 საფუძვლები</option>
+                                <option value="CSS3 ვებდიზაინი">კურსი №2: CSS3 ვებდიზაინი</option>
+                                <option value="WebCode სუპერ-კონკურსი">🏆 WebCode სუპერ-კონკურსი</option>
+                            </select>
+                        </div>
+                        <div class="wc-reg-btns">
+                            <button type="submit" class="button primary wc-reg-submit">✨ რეგისტრაცია</button>
+                            <button type="button" class="button wc-reg-skip" id="wc-reg-close">მოგვიანებით</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- სეთინგების (Settings) პანელი -->
+        <aside id="wc-settings-drawer">
+            <div class="wc-set-header">
+                <h3>⚙️ საიტის სეთინგები</h3>
+                <button type="button" id="wc-set-close" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0;box-shadow:none;">&times;</button>
+            </div>
+            <div class="wc-set-row">
+                <span>🌙 მუქი ნეონის რეჟიმი</span>
+                <div class="wc-switch" id="set-dark-toggle"></div>
+            </div>
+            <div class="wc-set-row">
+                <span>✨ ფონური ნაწილაკები</span>
+                <div class="wc-switch on" id="set-particles-toggle"></div>
+            </div>
+            <div class="wc-set-row">
+                <span>🔦 კურსორის ნათება</span>
+                <div class="wc-switch on" id="set-glow-toggle"></div>
+            </div>
+            <div class="wc-set-row">
+                <span>🎬 ანიმაციების ჩართვა</span>
+                <div class="wc-switch on" id="set-anim-toggle"></div>
+            </div>
+            <div class="wc-set-row" style="flex-direction:column; align-items:flex-start;">
+                <span>🎨 აქცენტის ფერი</span>
+                <div class="wc-color-dots">
+                    <div class="wc-color-dot" data-c1="#18bfef" data-c2="#a855f7" style="background:#18bfef;" title="ცისფერი ნეონი"></div>
+                    <div class="wc-color-dot" data-c1="#a855f7" data-c2="#ec4899" style="background:#a855f7;" title="იასამნისფერი"></div>
+                    <div class="wc-color-dot" data-c1="#10b981" data-c2="#06b6d4" style="background:#10b981;" title="ზურმუხტისფერი"></div>
+                    <div class="wc-color-dot" data-c1="#f59e0b" data-c2="#ef4444" style="background:#f59e0b;" title="ოქროსფერი"></div>
+                </div>
+            </div>
+            <div class="wc-set-row" style="flex-direction:column; align-items:flex-start; gap:10px; border-bottom:none;">
+                <span>👤 ანგარიში</span>
+                <button type="button" class="button primary small" id="wc-open-reg-from-set" style="width:100%;">რეგისტრაციის ფანჯრის გახსნა</button>
+            </div>
+        </aside>
+
+        <!-- შუაში ამოსაგდები ინფორმაციის Box -->
+        <div id="wc-modal-backdrop">
+            <div id="wc-modal-box">
+                <button type="button" id="wc-modal-close" aria-label="დახურვა">&times;</button>
+                <h3 id="wc-modal-title"></h3>
+                <p id="wc-modal-content"></p>
+                <ul id="wc-modal-highlights"></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a href="#wc-competition-section" class="button primary small" id="wc-modal-comp-btn">🏆 კონკურსში მონაწილეობა</a>
+                    <button type="button" class="button small" id="wc-modal-close-btn">დახურვა</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- მცურავი ღილაკები -->
+        <div class="wc-floating-controls">
+            <button type="button" class="wc-fab" id="wc-settings-btn" title="სეთინგები">⚙️</button>
+            <button type="button" class="wc-fab" id="wc-comp-shortcut" title="სუპერ-კონკურსი">🏆</button>
+            <button type="button" class="wc-fab" id="wc-theme-toggle" title="ნეონის მუქი/ღია რეჟიმი">🌓</button>
+            <button type="button" class="wc-fab" id="wc-tip-btn" title="დღის პროგრამირების რჩევა">💡</button>
+            <button type="button" class="wc-fab" id="wc-back-top" title="მაღლა ასვლა">↑</button>
+        </div>
+
+        <!-- Toast შეტყობინება -->
+        <div id="wc-toast"></div>
+
+        <!-- Wrapper -->
+            <div id="wrapper" class="fade-in">
+
+                <!-- Intro -->
+                    <div id="intro">
+                        <h1><br />WebCode Academy</h1>
+                        <p>ისწავლე პროგრამირება ჩვენთან ერთად!<br />
+                        დაეუფლე HTML-ს, CSS-ს და შექმენი შენი პირველი ვებგვერდი.<br />
+                        ჩვენ დაგეხმარებით პირველი ნაბიჯების გადადგმაში IT სამყაროში.</p>
+                        <ul class="actions">
+                            <li><a href="#header" class="button icon solid solo fa-arrow-down scrolly">გაგრძელება</a></li>
+                        </ul>
+                    </div>
+
+                <!-- Header -->
+                    <header id="header">
+                        <a href="index.html" class="logo">WebCode Academy</a>
+                    </header>
+
+                <!-- Nav -->
+                    <nav id="nav">
+                        <ul class="links">
+                            <li class="active"><a href="index.html">მთავარი</a></li>
+                            <li><a href="generic.html">ჩვენ შესახებ</a></li>
+                            <li><a href="elements.html">კურსები</a></li>
+                        </ul>
+                        <ul class="icons">
+                            <li><a href="#" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
+                            <li><a href="#" class="icon brands fa-facebook-f"><span class="label">Facebook</span></a></li>
+                            <li><a href="#" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
+                            <li><a href="#" class="icon brands fa-github"><span class="label">GitHub</span></a></li>
+                        </ul>
+                    </nav>
+
+                <!-- Main -->
+                    <div id="main">
+
+                        <!-- Featured Post -->
+                            <article class="post featured">
+                                <header class="major">
+                                    <span class="date">WebCode Academy</span>
+                                    <h2><a href="#">შენი მომავალი იწყება<br />
+                                    პროგრამირებით!</a></h2>
+                                    <p>ჩვენ ვართ ადამიანების გუნდი, რომლებსაც გვიყვარს პროგრამირება და ცოდნის გაზიარება. ჩვენი მიზანია გასწავლოთ ვებპროგრამირება მარტივად, გასაგებად და პრაქტიკული მაგალითებით. დაიწყე დღეს და შექმენი შენი პირველი პროექტი!</p>
+                                </header>
+                                <a href="#" class="image main"><img src="images/pic01.jpg" alt="პროგრამირების სწავლება" /></a>
+                                <ul class="actions special">
+                                    <li><a href="elements.html" class="button large">გაიგე მეტი</a></li>
+                                </ul>
+                            </article>
+
+                        <!-- Posts -->
+                            <section class="posts">
+                                <article>
+                                    <header>
+                                        <span class="date">კურსი №1</span>
+                                        <h2><a href="#">HTML<br />
+                                        ვებგვერდის საფუძველი</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic02.jpg" alt="HTML კურსი" /></a>
+                                    <p>ისწავლე HTML ნულიდან. გაიგე როგორ იქმნება ვებგვერდის სტრუქტურა, სათაურები, ტექსტები, სურათები და ბმულები.</p>
+                                    <ul class="actions special">
+                                        <li><a href="elements.html" class="button">გაიგე მეტი</a></li>
+                                    </ul>
+                                </article>
+                                <article>
+                                    <header>
+                                        <span class="date">კურსი №2</span>
+                                        <h2><a href="#">CSS<br />
+                                        ვებდიზაინის შექმნა</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic03.jpg" alt="CSS კურსი" /></a>
+                                    <p>ისწავლე CSS და მიეცი შენს ვებგვერდს ლამაზი დიზაინი. გაეცანი ფერებს, ზომებს, განლაგებასა და ანიმაციებს.</p>
+                                    <ul class="actions special">
+                                        <li><a href="elements.html" class="button">გაიგე მეტი</a></li>
+                                    </ul>
+                                </article>
+                                <article>
+                                    <header>
+                                        <span class="date">კურსი №3</span>
+                                        <h2><a href="#">HTML + CSS<br />
+                                        პირველი პროექტი</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic04.jpg" alt="ვებპროექტი" /></a>
+                                    <p>შეაერთე მიღებული ცოდნა და შექმენი შენი პირველი სრულყოფილი ვებგვერდი პრაქტიკული დავალებების დახმარებით.</p>
+                                    <ul class="actions special">
+                                        <li><a href="elements.html" class="button">გაიგე მეტი</a></li>
+                                    </ul>
+                                </article>
+                                <article>
+                                    <header>
+                                        <span class="date">ჩვენი მიზანი</span>
+                                        <h2><a href="#">სწავლა<br />
+                                        პრაქტიკით</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic05.jpg" alt="პროგრამირების პრაქტიკა" /></a>
+                                    <p>ჩვენ გვჯერა, რომ პროგრამირების სწავლა პრაქტიკით უფრო მარტივია. სწორედ ამიტომ, თითოეულ გაკვეთილზე რეალურ დავალებებზე იმუშავებ.</p>
+                                    <ul class="actions special">
+                                        <li><a href="elements.html" class="button">გაიგე მეტი</a></li>
+                                    </ul>
+                                </article>
+                                <article>
+                                    <header>
+                                        <span class="date">ჩვენი გუნდი</span>
+                                        <h2><a href="#">ცოდნა და<br />
+                                        გამოცდილება</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic06.jpg" alt="ჩვენი გუნდი" /></a>
+                                    <p>ჩვენ ვართ ადამიანები, რომლებსაც სურთ საკუთარი ცოდნა სხვებს გაუზიარონ. ერთად ვსწავლობთ, ვვითარდებით და ვქმნით ახალ შესაძლებლობებს.</p>
+                                    <ul class="actions special">
+                                        <li><a href="elements.html" class="button">გაიგე მეტი</a></li>
+                                    </ul>
+                                </article>
+                                <article>
+                                    <header>
+                                        <span class="date">შემოგვიერთდი</span>
+                                        <h2><a href="#">დაიწყე შენი<br />
+                                        პროგრამისტული გზა</a></h2>
+                                    </header>
+                                    <a href="#" class="image fit"><img src="images/pic07.jpg" alt="პროგრამირების სწავლა" /></a>
+                                    <p>არ აქვს მნიშვნელობა, გაქვს თუ არა პროგრამირების გამოცდილება. ჩვენ დაგეხმარებით ნულიდან დაწყებაში და პირველი ნაბიჯების გადადგმაში.</p>
+                                    <ul class="actions special">
+                                        <li><a href="#footer" class="button">დაგვიკავშირდი</a></li>
+                                    </ul>
+                                </article>
+                            </section>
+
+                        <!-- Footer -->
+                            <footer>
+                                <div class="pagination">
+                                    <!--<a href="#" class="previous">წინა</a>-->
+                                    <a href="#" class="page active">1</a>
+                                    <a href="#" class="page">2</a>
+                                    <a href="#" class="page">3</a>
+                                    <span class="extra">&hellip;</span>
+                                    <a href="#" class="page">8</a>
+                                    <a href="#" class="page">9</a>
+                                    <a href="#" class="page">10</a>
+                                    <a href="#" class="next">შემდეგი</a>
+                                </div>
+                            </footer>
+
+                    </div>
+
+                <!-- Footer -->
+                    <footer id="footer">
+                        <section>
+                            <form method="post" action="#">
+                                <div class="fields">
+                                    <div class="field">
+                                        <label for="name">სახელი</label>
+                                        <input type="text" name="name" id="name" />
+                                    </div>
+                                    <div class="field">
+                                        <label for="email">ელფოსტა</label>
+                                        <input type="text" name="email" id="email" />
+                                    </div>
+                                    <div class="field">
+                                        <label for="message">შეტყობინება</label>
+                                        <textarea name="message" id="message" rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <ul class="actions">
+                                    <li><input type="submit" value="შეტყობინების გაგზავნა" /></li>
+                                </ul>
+                            </form>
+                        </section>
+                        <section class="split contact">
+                            <section class="alt">
+                                <h3>მისამართი</h3>
+                                <p>საქართველო, თბილისი<br />
+                                WebCode Academy</p>
+                            </section>
+                            <section>
+                                <h3>ტელეფონი</h3>
+                                <p><a href="#">ტელეფონის ნომერი</a></p>
+                            </section>
+                            <section>
+                                <h3>ელფოსტა</h3>
+                                <p><a href="#">info@webcodeacademy.ge</a></p>
+                            </section>
+                            <section>
+                                <h3>სოციალური ქსელები</h3>
+                                <ul class="icons alt">
+                                    <li><a href="#" class="icon brands alt fa-twitter"><span class="label">Twitter</span></a></li>
+                                    <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
+                                    <li><a href="#" class="icon brands alt fa-instagram"><span class="label">Instagram</span></a></li>
+                                    <li><a href="#" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
+                                </ul>
+                            </section>
+                        </section>
+                    </footer>
+
+                <!-- Copyright -->
+                    <div id="copyright">
+                        <ul><li>&copy; WebCode Academy</li><li>დიზაინი: <a href="https://html5up.net">HTML5 UP</a></li></ul>
+                    </div>
+
+            </div>
+
+        <!-- Scripts -->
+            <script src="assets/js/jquery.min.js"></script>
+            <script src="assets/js/jquery.scrollex.min.js"></script>
+            <script src="assets/js/jquery.scrolly.min.js"></script>
+            <script src="assets/js/browser.min.js"></script>
+            <script src="assets/js/breakpoints.min.js"></script>
+            <script src="assets/js/util.js"></script>
+            <script src="assets/js/main.js"></script>
+
+            <script>
+                (function () {
+                    /* =========================================================
+                       1. 2-წამიანი გახსნის ანიმაცია და შემდეგ რეგისტრაციის გამოჩენა
+                       ========================================================= */
+                    var canvas = document.getElementById("wc-matrix-canvas");
+                    var ctx = canvas ? canvas.getContext("2d") : null;
+                    var matrixInterval = null;
+
+                    if (canvas && ctx) {
+                        canvas.width = window.innerWidth;
+                        canvas.height = window.innerHeight;
+                        var chars = "01<>/{}[]WEBCODE#";
+                        var fontSize = 15;
+                        var cols = Math.floor(canvas.width / fontSize);
+                        var drops = [];
+                        for (var x = 0; x < cols; x++) drops[x] = Math.random() * -20;
+
+                        matrixInterval = setInterval(function () {
+                            ctx.fillStyle = "rgba(5, 8, 17, 0.16)";
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.fillStyle = "#18bfef";
+                            ctx.font = fontSize + "px monospace";
+                            for (var i = 0; i < drops.length; i++) {
+                                var ch = chars.charAt(Math.floor(Math.random() * chars.length));
+                                ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+                                if (drops[i] * fontSize > canvas.height && Math.random() > 0.97) drops[i] = 0;
+                                drops[i]++;
+                            }
+                        }, 35);
+                    }
+
+                    var typeEl = document.getElementById("wc-typewriter");
+                    setTimeout(function () {
+                        if (typeEl) typeEl.textContent = "{ CSS3 & REGISTRATION } მზადდება...";
+                    }, 900);
+
+                    var regOverlay = document.getElementById("wc-reg-overlay");
+                    var userPill = document.getElementById("wc-user-pill");
+                    var userPillText = document.getElementById("wc-user-pill-text");
+
+                    // თუ ადრე დარეგისტრირდა, სახელის აღდგენა
+                    var savedUser = null;
+                    try {
+                        savedUser = JSON.parse(localStorage.getItem("wc_registered_user"));
+                    } catch (err) {}
+                    if (savedUser && savedUser.name && userPillText) {
+                        userPillText.textContent = "გამარჯობა, " + savedUser.name + " ✨";
+                    }
+
+                    setTimeout(function () {
+                        document.body.classList.remove("is-preload");
+                        var loader = document.getElementById("wc-loader");
+                        if (loader) {
+                            loader.classList.add("hide");
+                            setTimeout(function () {
+                                loader.style.display = "none";
+                                if (matrixInterval) clearInterval(matrixInterval);
+                                // გახსნის ანიმაციის შემდეგ რეგისტრაციის გამოჩენა
+                                if (regOverlay) {
+                                    regOverlay.classList.add("open");
+                                }
+                            }, 750);
+                        }
+                    }, 2000);
+
+                    /* =========================================================
+                       2. Toast შეტყობინებები
+                       ========================================================= */
+                    var toastEl = document.getElementById("wc-toast");
+                    var toastTimer = null;
+                    function showToast(msg) {
+                        if (!toastEl) return;
+                        toastEl.textContent = msg;
+                        toastEl.classList.add("show");
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(function () {
+                            toastEl.classList.remove("show");
+                        }, 3200);
+                    }
+
+                    /* =========================================================
+                       3. რეგისტრაციის ლოგიკა და წარმატების ანიმაცია
+                       ========================================================= */
+                    var regForm = document.getElementById("wc-reg-form");
+                    var regClose = document.getElementById("wc-reg-close");
+                    var regBody = document.getElementById("wc-reg-body");
+
+                    if (regClose) {
+                        regClose.addEventListener("click", function () {
+                            regOverlay.classList.remove("open");
+                        });
+                    }
+                    if (userPill) {
+                        userPill.addEventListener("click", function () {
+                            regOverlay.classList.add("open");
+                        });
+                    }
+                    if (regForm) {
+                        regForm.addEventListener("submit", function (e) {
+                            e.preventDefault();
+                            var uName = document.getElementById("wc-reg-name").value.trim();
+                            var uEmail = document.getElementById("wc-reg-email").value.trim();
+                            var uCourse = document.getElementById("wc-reg-course").value;
+
+                            try {
+                                localStorage.setItem("wc_registered_user", JSON.stringify({
+                                    name: uName,
+                                    email: uEmail,
+                                    course: uCourse
+                                }));
+                            } catch (err) {}
+
+                            if (userPillText) {
+                                userPillText.textContent = "გამარჯობა, " + uName + " ✨";
+                            }
+
+                            regBody.innerHTML =
+                                '<div class="wc-reg-success-anim">' +
+                                    '<div class="wc-checkmark-circle">✓</div>' +
+                                    '<h2 class="wc-reg-title">წარმატებით გაიარეთ რეგისტრაცია!</h2>' +
+                                    '<p class="wc-reg-sub">კეთილი იყოს თქვენი მობრძანება, <strong>' + uName + '</strong>!<br>არჩეული მიმართულება: ' + uCourse + '</p>' +
+                                    '<button type="button" class="button primary" id="wc-reg-enter-site">🚀 საიტზე გადასვლა</button>' +
+                                '</div>';
+
+                            showToast("🎉 მოგესალმებით WebCode Academy-ში, " + uName + "!");
+
+                            var enterBtn = document.getElementById("wc-reg-enter-site");
+                            if (enterBtn) {
+                                enterBtn.addEventListener("click", function () {
+                                    regOverlay.classList.remove("open");
+                                });
+                            }
+                            setTimeout(function () {
+                                regOverlay.classList.remove("open");
+                            }, 2400);
+                        });
+                    }
+
+                    /* =========================================================
+                       4. სეთინგების (Settings) პანელის მართვა
+                       ========================================================= */
+                    var settingsDrawer = document.getElementById("wc-settings-drawer");
+                    var settingsBtn = document.getElementById("wc-settings-btn");
+                    var settingsClose = document.getElementById("wc-set-close");
+
+                    if (settingsBtn) {
+                        settingsBtn.addEventListener("click", function () {
+                            settingsDrawer.classList.toggle("open");
+                        });
+                    }
+                    if (settingsClose) {
+                        settingsClose.addEventListener("click", function () {
+                            settingsDrawer.classList.remove("open");
+                        });
+                    }
+
+                    var setDark = document.getElementById("set-dark-toggle");
+                    var setParticles = document.getElementById("set-particles-toggle");
+                    var setGlow = document.getElementById("set-glow-toggle");
+                    var setAnim = document.getElementById("set-anim-toggle");
+                    var ambCanvas = document.getElementById("wc-ambient-bg");
+                    var cursorGlow = document.getElementById("wc-cursor-glow");
+
+                    if (setDark) {
+                        setDark.addEventListener("click", function () {
+                            setDark.classList.toggle("on");
+                            document.body.classList.toggle("wc-dark-theme");
+                            showToast(document.body.classList.contains("wc-dark-theme") ? "🌙 მუქი რეჟიმი ჩაირთო" : "☀️ ღია რეჟიმი ჩაირთო");
+                        });
+                    }
+                    if (setParticles && ambCanvas) {
+                        setParticles.addEventListener("click", function () {
+                            setParticles.classList.toggle("on");
+                            ambCanvas.style.display = setParticles.classList.contains("on") ? "block" : "none";
+                        });
+                    }
+                    if (setGlow && cursorGlow) {
+                        setGlow.addEventListener("click", function () {
+                            setGlow.classList.toggle("on");
+                            cursorGlow.style.display = setGlow.classList.contains("on") ? "block" : "none";
+                        });
+                    }
+                    if (setAnim) {
+                        setAnim.addEventListener("click", function () {
+                            setAnim.classList.toggle("on");
+                            document.body.classList.toggle("wc-no-anim");
+                            showToast(setAnim.classList.contains("on") ? "🎬 ანიმაციები ჩართულია" : "⏸ ანიმაციები გამორთულია");
+                        });
+                    }
+
+                    document.querySelectorAll(".wc-color-dot").forEach(function (dot) {
+                        dot.addEventListener("click", function () {
+                            var c1 = dot.getAttribute("data-c1");
+                            var c2 = dot.getAttribute("data-c2");
+                            document.documentElement.style.setProperty("--wc-accent", c1);
+                            document.documentElement.style.setProperty("--wc-accent-2", c2);
+                            showToast("🎨 აქცენტის ფერი შეიცვალა");
+                        });
+                    });
+
+                    var openRegFromSet = document.getElementById("wc-open-reg-from-set");
+                    if (openRegFromSet) {
+                        openRegFromSet.addEventListener("click", function () {
+                            settingsDrawer.classList.remove("open");
+                            regOverlay.classList.add("open");
+                        });
+                    }
+
+                    /* =========================================================
+                       5. ნეონური პოსტერები სურათების ნაცვლად
+                       ========================================================= */
+                    var posterData = [
+                        { icon: "🚀", title: "WebCode Academy", sub: "შენი პირველი ნაბიჯები IT სამყაროში" },
+                        { icon: "🌐", title: "HTML5 სტრუქტურა", sub: "სწორი და სუფთა კოდის საფუძველი" },
+                        { icon: "🎨", title: "CSS3 დიზაინი", sub: "ანიმაციები, ფერები და Responsive" },
+                        { icon: "⚡", title: "პირველი რეალური პროექტი", sub: "HTML + CSS პრაქტიკული აწყობა" },
+                        { icon: "💻", title: "80% პრაქტიკა", sub: "სწავლა რეალური დავალებებით" },
+                        { icon: "👥", title: "WebCode გუნდი", sub: "მენტორები და მხარდაჭერა" },
+                        { icon: "🏆", title: "სუპერ-კონკურსი", sub: "შექმენი საუკეთესო გვერდი და მოიგე!" }
+                    ];
+
+                    document.querySelectorAll("img").forEach(function (img, idx) {
+                        var parentLink = img.closest("a.image");
+                        var info = posterData[idx % posterData.length];
+                        var banner = document.createElement("div");
+                        banner.className = "wc-art-banner" + (idx === 0 ? " main-banner" : "");
+                        banner.innerHTML =
+                            '<div class="wc-art-icon">' + info.icon + '</div>' +
+                            '<div class="wc-art-title">' + info.title + '</div>' +
+                            '<div class="wc-art-sub">' + info.sub + '</div>';
+                        if (parentLink) {
+                            parentLink.replaceWith(banner);
+                        } else {
+                            img.replaceWith(banner);
+                        }
+                    });
+
+                    /* =========================================================
+                       6. ჩვენი სუპერ-კონკურსის სექცია (WebCode Competition)
+                       ========================================================= */
+                    var mainDiv = document.getElementById("main");
+                    var footerEl = mainDiv ? mainDiv.querySelector("footer") : null;
+
+                    if (mainDiv) {
+                        var compSec = document.createElement("section");
+                        compSec.id = "wc-competition-section";
+                        compSec.className = "wc-reveal";
+                        compSec.innerHTML =
+                            '<span class="wc-comp-badge">🏆 WEBCODE ACADEMY-ის ოფიციალური კონკურსი</span>' +
+                            '<h2>შექმენი საუკეთესო სტარტაპ ან პორტფოლიო გვერდი!</h2>' +
+                            '<p>კონკურსი ღიაა ყველა დამწყები და მოტივირებული შემქმნელისთვის. ააწყვე ლამაზი HTML/CSS გვერდი, დარეგისტრირდი და მოიგე სასწავლო გრანტი, მენტორშიპი და პრიზები!</p>' +
+
+                            '<div class="wc-comp-timer-box">' +
+                                '<div class="wc-time-pill"><span class="wc-time-num" id="wc-days">14</span><span class="wc-time-lbl">დღე</span></div>' +
+                                '<div class="wc-time-pill"><span class="wc-time-num" id="wc-hours">08</span><span class="wc-time-lbl">საათი</span></div>' +
+                                '<div class="wc-time-pill"><span class="wc-time-num" id="wc-mins">45</span><span class="wc-time-lbl">წუთი</span></div>' +
+                                '<div class="wc-time-pill"><span class="wc-time-num" id="wc-secs">30</span><span class="wc-time-lbl">წამი</span></div>' +
+                            '</div>' +
+
+                            '<div class="wc-prizes-grid">' +
+                                '<div class="wc-prize-card"><div class="wc-prize-place">🥇 I ადგილი</div><div>100% კურსის გრანტი + VIP მენტორობა</div></div>' +
+                                '<div class="wc-prize-card"><div class="wc-prize-place">🥈 II ადგილი</div><div>50% ფასდაკლება + ინდივიდუალური განხილვა</div></div>' +
+                                '<div class="wc-prize-card"><div class="wc-prize-place">🥉 III ადგილი</div><div>სპეციალური სერტიფიკატი + ბონუს კურსი</div></div>' +
+                            '</div>' +
+
+                            '<form id="wc-comp-form">' +
+                                '<div class="wc-comp-form-grid">' +
+                                    '<input type="text" class="wc-comp-input" id="wc-comp-name" placeholder="შენი სახელი და გვარი" required />' +
+                                    '<input type="email" class="wc-comp-input" id="wc-comp-email" placeholder="ელფოსტა (მაგ. name@mail.ge)" required />' +
+                                    '<input type="text" class="wc-comp-input" id="wc-comp-project" placeholder="პროექტის სათაური / ბმული" required />' +
+                                '</div>' +
+                                '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                                    '<button type="submit" class="button primary">🚀 კონკურსში დარეგისტრირება</button>' +
+                                    '<button type="button" class="button" id="wc-comp-rules-btn">📋 წესები და შეფასება</button>' +
+                                    '<button type="button" class="button" id="wc-comp-share-btn">🔗 ბმულის კოპირება</button>' +
+                                '</div>' +
+                            '</form>' +
+
+                            '<div class="wc-leaderboard">' +
+                                '<h3>📊 კონკურსის აქტიური განაცხადები</h3>' +
+                                '<div id="wc-leader-list">' +
+                                    '<div class="wc-leader-row"><span>🥇 <strong>ნიკა ბ.</strong> — Neon Portfolio</span><span>98 ქულა</span></div>' +
+                                    '<div class="wc-leader-row"><span>🥈 <strong>მარიამ კ.</strong> — FutureTech Landing</span><span>94 ქულა</span></div>' +
+                                    '<div class="wc-leader-row"><span>🥉 <strong>ლუკა გ.</strong> — CodeCraft UI</span><span>91 ქულა</span></div>' +
+                                '</div>' +
+                            '</div>';
+
+                        if (footerEl) mainDiv.insertBefore(compSec, footerEl);
+                        else mainDiv.appendChild(compSec);
+                    }
+
+                    var totalSec = 14 * 86400 + 8 * 3600 + 45 * 60 + 30;
+                    setInterval(function () {
+                        if (totalSec > 0) totalSec--;
+                        var d = Math.floor(totalSec / 86400);
+                        var h = Math.floor((totalSec % 86400) / 3600);
+                        var m = Math.floor((totalSec % 3600) / 60);
+                        var s = totalSec % 60;
+                        var elD = document.getElementById("wc-days");
+                        var elH = document.getElementById("wc-hours");
+                        var elM = document.getElementById("wc-mins");
+                        var elS = document.getElementById("wc-secs");
+                        if (elD) elD.textContent = String(d).padStart(2, "0");
+                        if (elH) elH.textContent = String(h).padStart(2, "0");
+                        if (elM) elM.textContent = String(m).padStart(2, "0");
+                        if (elS) elS.textContent = String(s).padStart(2, "0");
+                    }, 1000);
+
+                    /* =========================================================
+                       7. ბეიჯები, 3D Tilt ბარათებზე და Modal ფანჯარა
+                       ========================================================= */
+                    var badges = [
+                        "⭐ დამწყებთათვის • 2 კვირა",
+                        "🎨 დიზაინი & UI • 3 კვირა",
+                        "🚀 პრაქტიკული პროექტი • 2 კვირა",
+                        "💻 80% რეალური კოდი",
+                        "👨‍💻 მენტორების გუნდი",
+                        "🔥 კონკურსი & სტარტი"
+                    ];
+                    var progresses = [85, 78, 92, 88, 95, 90];
+
+                    document.querySelectorAll("#main > .posts > article").forEach(function (art, i) {
+                        var hdr = art.querySelector("header");
+                        if (hdr && badges[i]) {
+                            var sp = document.createElement("span");
+                            sp.className = "wc-course-badge";
+                            sp.textContent = badges[i];
+                            hdr.appendChild(sp);
+                        }
+                        var pTag = art.querySelector("p");
+                        if (pTag) {
+                            var bar = document.createElement("div");
+                            bar.className = "wc-mini-progress";
+                            bar.innerHTML = '<div class="wc-mini-progress-fill" style="width:' + (progresses[i] || 80) + '%"></div>';
+                            pTag.insertAdjacentElement("afterend", bar);
+                        }
+
+                        // 3D დახრის ანიმაცია ბარათებზე
+                        art.addEventListener("mousemove", function (e) {
+                            if (document.body.classList.contains("wc-no-anim")) return;
+                            var rect = art.getBoundingClientRect();
+                            var x = (e.clientX - rect.left) / rect.width - 0.5;
+                            var y = (e.clientY - rect.top) / rect.height - 0.5;
+                            art.style.transform = "perspective(900px) rotateY(" + (x * 5) + "deg) rotateX(" + (-y * 5) + "deg)";
+                        });
+                        art.addEventListener("mouseleave", function () {
+                            art.style.transform = "";
+                        });
+                    });
+
+                    var infoTexts = [
+                        {
+                            title: "შენი მომავალი იწყება პროგრამირებით!",
+                            text: "WebCode Academy გთავაზობთ ვებპროგრამირების საბაზისო სწავლებას ნულიდან, მარტივი ახსნით და პრაქტიკული მაგალითებით, რათა შეძლოთ საკუთარი პირველი ვებგვერდის შექმნა.",
+                            points: ["ნაბიჯ-ნაბიჯ სწავლება მარტივად", "მუდმივი პრაქტიკული მხარდაჭერა", "პირველი სრულყოფილი პროექტი"]
+                        },
+                        {
+                            title: "კურსი №1 — HTML: ვებგვერდის საფუძველი",
+                            text: "შეისწავლით ვებგვერდის სტრუქტურას, ტეგებს, სათაურებს, ტექსტებს, სიებს, სურათებს, ბმულებსა და ფორმებს.",
+                            points: ["HTML5 სემანტიკური ტეგები", "ბმულები, სიები და მედია", "ფორმების აგება"]
+                        },
+                        {
+                            title: "კურსი №2 — CSS: ვებდიზაინის შექმნა",
+                            text: "შეისწავლით ფერებს, ფონტებს, განლაგებას, ზომებს, ადაპტიურ დიზაინს და ანიმაციებს ვებგვერდის ვიზუალურად გასაფორმებლად.",
+                            points: ["Flexbox და Grid განლაგება", "Responsive დიზაინი", "ანიმაციები და Hover ეფექტები"]
+                        },
+                        {
+                            title: "კურსი №3 — HTML + CSS: პირველი პროექტი",
+                            text: "ნასწავლ მასალას გააერთიანებთ და შექმნით თქვენს პირველ სრულყოფილ ვებგვერდს პრაქტიკული დავალებების საფუძველზე.",
+                            points: ["სრული ვებგვერდის აწყობა", "კოდის ორგანიზება", "პრეზენტაცია და კონკურსი"]
+                        },
+                        {
+                            title: "ჩვენი მიზანი — სწავლა პრაქტიკით",
+                            text: "თითოეულ გაკვეთილზე რეალურ დავალებებზე მუშაობთ, რაც მასალის სწრაფად და საფუძვლიანად ათვისებაში გეხმარებათ.",
+                            points: ["რეალური ამოცანები", "შეცდომების გარჩევა", "მყარი საფუძველი შემდეგი ეტაპისთვის"]
+                        },
+                        {
+                            title: "ჩვენი გუნდი — ცოდნა და გამოცდილება",
+                            text: "ჩვენი გუნდი ცოდნის გაზიარებაზეა ორიენტირებული და გეხმარებათ პირველი ნაბიჯების გადადგმაში IT სამყაროში.",
+                            points: ["მეგობრული გარემო", "გამოცდილი მენტორები", "მოტივაცია და მიმართულება"]
+                        }
+                    ];
+
+                    var backdrop = document.getElementById("wc-modal-backdrop");
+                    var titleEl = document.getElementById("wc-modal-title");
+                    var contentEl = document.getElementById("wc-modal-content");
+                    var highlightsEl = document.getElementById("wc-modal-highlights");
+                    var closeBtn = document.getElementById("wc-modal-close");
+                    var closeBtn2 = document.getElementById("wc-modal-close-btn");
+                    var modalCompBtn = document.getElementById("wc-modal-comp-btn");
+
+                    function openBoxWithData(title, text, points) {
+                        titleEl.textContent = title;
+                        contentEl.textContent = text;
+                        highlightsEl.innerHTML = (points || []).map(function (p) {
+                            return "<li>✔ " + p + "</li>";
+                        }).join("");
+                        backdrop.classList.add("open");
+                    }
+
+                    var moreButtons = Array.prototype.filter.call(
+                        document.querySelectorAll("a.button"),
+                        function (a) { return a.textContent.trim() === "გაიგე მეტი"; }
+                    );
+
+                    moreButtons.forEach(function (btn, idx) {
+                        btn.addEventListener("click", function (e) {
+                            e.preventDefault();
+                            var item = infoTexts[idx] || {
+                                title: "ინფორმაცია",
+                                text: "დამატებითი ინფორმაცია კურსის შესახებ.",
+                                points: []
+                            };
+                            openBoxWithData(item.title, item.text, item.points);
+                        });
+                    });
+
+                    var rulesBtn = document.getElementById("wc-comp-rules-btn");
+                    if (rulesBtn) {
+                        rulesBtn.addEventListener("click", function () {
+                            openBoxWithData(
+                                "🏆 კონკურსის წესები და შეფასების კრიტერიუმები",
+                                "წარმოადგინეთ თქვენი შექმნილი HTML/CSS გვერდი. ჟიური აფასებს დიზაინს, კოდის სისუფთავეს, კრეატიულობას და ადაპტიურობას.",
+                                [
+                                    "30% — დიზაინი და ვიზუალური ჰარმონია",
+                                    "30% — HTML/CSS კოდის სისუფთავე",
+                                    "25% — კრეატიულობა და ინტერაქცია",
+                                    "15% — სხვადასხვა ეკრანზე მორგება"
+                                ]
+                            );
+                        });
+                    }
+
+                    function closeBox() { backdrop.classList.remove("open"); }
+                    if (closeBtn) closeBtn.addEventListener("click", closeBox);
+                    if (closeBtn2) closeBtn2.addEventListener("click", closeBox);
+                    if (modalCompBtn) {
+                        modalCompBtn.addEventListener("click", function () {
+                            closeBox();
+                            showToast("გადავედით კონკურსის რეგისტრაციაზე 🏆");
+                        });
+                    }
+                    if (backdrop) {
+                        backdrop.addEventListener("click", function (e) {
+                            if (e.target === backdrop) closeBox();
+                        });
+                    }
+                    document.addEventListener("keydown", function (e) {
+                        if (e.key === "Escape") {
+                            closeBox();
+                            if (regOverlay) regOverlay.classList.remove("open");
+                            if (settingsDrawer) settingsDrawer.classList.remove("open");
+                        }
+                    });
+
+                    var compForm = document.getElementById("wc-comp-form");
+                    if (compForm) {
+                        compForm.addEventListener("submit", function (e) {
+                            e.preventDefault();
+                            var cName = document.getElementById("wc-comp-name").value.trim();
+                            var cProj = document.getElementById("wc-comp-project").value.trim();
+                            var listEl = document.getElementById("wc-leader-list");
+                            if (listEl && cName) {
+                                var row = document.createElement("div");
+                                row.className = "wc-leader-row";
+                                row.innerHTML = '<span>🆕 <strong>' + cName + '</strong> — ' + (cProj || "ახალი პროექტი") + '</span><span>დარეგისტრირდა ✅</span>';
+                                listEl.appendChild(row);
+                            }
+                            showToast("გილოცავთ, " + cName + "! წარმატებით დარეგისტრირდით კონკურსში 🏆");
+                            compForm.reset();
+                        });
+                    }
+
+                    var shareBtn = document.getElementById("wc-comp-share-btn");
+                    if (shareBtn) {
+                        shareBtn.addEventListener("click", function () {
+                            if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
+                            showToast("კონკურსის ბმული დაკოპირდა 🔗");
+                        });
+                    }
+
+                    /* =========================================================
+                       8. ფონური ნაწილაკები, სქროლი, Ripple, თემა და რჩევები
+                       ========================================================= */
+                    var ambCtx = ambCanvas ? ambCanvas.getContext("2d") : null;
+                    var dots = [];
+                    if (ambCanvas && ambCtx) {
+                        ambCanvas.width = window.innerWidth;
+                        ambCanvas.height = window.innerHeight;
+                        for (var k = 0; k < 35; k++) {
+                            dots.push({
+                                x: Math.random() * ambCanvas.width,
+                                y: Math.random() * ambCanvas.height,
+                                r: Math.random() * 2.2 + 0.8,
+                                vx: (Math.random() - 0.5) * 0.5,
+                                vy: (Math.random() - 0.5) * 0.5
+                            });
+                        }
+                        setInterval(function () {
+                            if (ambCanvas.style.display === "none") return;
+                            ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+                            ambCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--wc-accent").trim() || "#18bfef";
+                            dots.forEach(function (pt) {
+                                pt.x += pt.vx;
+                                pt.y += pt.vy;
+                                if (pt.x < 0 || pt.x > ambCanvas.width) pt.vx *= -1;
+                                if (pt.y < 0 || pt.y > ambCanvas.height) pt.vy *= -1;
+                                ambCtx.beginPath();
+                                ambCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                                ambCtx.fill();
+                            });
+                        }, 30);
+                    }
+
+                    var scrollBar = document.getElementById("wc-scroll-progress");
+                    var backTopBtn = document.getElementById("wc-back-top");
+                    var revealEls = document.querySelectorAll("#main > .posts > article, #footer > section, .wc-reveal");
+                    revealEls.forEach(function (el) { el.classList.add("wc-reveal"); });
+
+                    function checkScroll() {
+                        var st = window.scrollY || document.documentElement.scrollTop;
+                        var dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                        if (scrollBar) scrollBar.style.width = (dh > 0 ? (st / dh) * 100 : 0) + "%";
+                        if (backTopBtn) {
+                            if (st > 350) backTopBtn.classList.add("show");
+                            else backTopBtn.classList.remove("show");
+                        }
+                        revealEls.forEach(function (el) {
+                            if (el.getBoundingClientRect().top < window.innerHeight - 50) {
+                                el.classList.add("visible");
+                            }
+                        });
+                    }
+                    window.addEventListener("scroll", checkScroll);
+                    checkScroll();
+
+                    if (backTopBtn) {
+                        backTopBtn.addEventListener("click", function () {
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                        });
+                    }
+
+                    var compShortcut = document.getElementById("wc-comp-shortcut");
+                    if (compShortcut) {
+                        compShortcut.addEventListener("click", function () {
+                            var cs = document.getElementById("wc-competition-section");
+                            if (cs) cs.scrollIntoView({ behavior: "smooth" });
+                        });
+                    }
+
+                    document.addEventListener("mousemove", function (e) {
+                        if (cursorGlow) {
+                            cursorGlow.style.left = e.clientX + "px";
+                            cursorGlow.style.top = e.clientY + "px";
+                        }
+                    });
+
+                    document.querySelectorAll(".button").forEach(function (btn) {
+                        btn.addEventListener("click", function (e) {
+                            var r = btn.getBoundingClientRect();
+                            var rip = document.createElement("span");
+                            rip.className = "wc-ripple";
+                            var sz = Math.max(r.width, r.height);
+                            rip.style.width = rip.style.height = sz + "px";
+                            rip.style.left = (e.clientX - r.left - sz / 2) + "px";
+                            rip.style.top = (e.clientY - r.top - sz / 2) + "px";
+                            btn.appendChild(rip);
+                            setTimeout(function () { rip.remove(); }, 600);
+                        });
+                    });
+
+                    var themeBtn = document.getElementById("wc-theme-toggle");
+                    if (themeBtn) {
+                        themeBtn.addEventListener("click", function () {
+                            document.body.classList.toggle("wc-dark-theme");
+                            if (setDark) setDark.classList.toggle("on", document.body.classList.contains("wc-dark-theme"));
+                            showToast(document.body.classList.contains("wc-dark-theme") ? "🌙 ნეონის მუქი რეჟიმი" : "☀️ სტანდარტული რეჟიმი");
+                        });
+                    }
+
+                    var tips = [
+                        "💡 რჩევა: ყოველდღე წერე კოდი მინიმუმ 20-30 წუთი!",
+                        "💡 რჩევა: Flexbox იდეალურია ჰორიზონტალური და ვერტიკალური განლაგებისთვის.",
+                        "💡 რჩევა: კონკურსში მონაწილეობა საუკეთესო პრაქტიკაა პორტფოლიოსთვის!"
+                    ];
+                    var tipIdx = 0;
+                    var tipBtn = document.getElementById("wc-tip-btn");
+                    if (tipBtn) {
+                        tipBtn.addEventListener("click", function () {
+                            showToast(tips[tipIdx % tips.length]);
+                            tipIdx++;
+                        });
+                    }
+
+                    var contactForm = document.querySelector("#footer form");
+                    if (contactForm) {
+                        contactForm.addEventListener("submit", function (e) {
+                            e.preventDefault();
+                            showToast("შეტყობინება წარმატებით გაიგზავნა ✅");
+                            contactForm.reset();
+                        });
+                    }
+                })();
+            </script>
+
+    </body>
+</html>

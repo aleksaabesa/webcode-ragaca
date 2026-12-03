@@ -1,0 +1,739 @@
+<!DOCTYPE HTML>
+<html lang="ka">
+<head>
+    <title>კურსები</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+    <style>
+        :root {
+            --cr-accent: #18bfef;
+            --cr-accent-2: #a855f7;
+            --cr-gold: #fbbf24;
+        }
+
+        /* სქროლვის პროგრესის ზოლი */
+        #cr-scroll-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cr-accent), var(--cr-accent-2), #ec4899);
+            z-index: 99980;
+            box-shadow: 0 0 12px rgba(24, 191, 239, 0.8);
+        }
+
+        /* კურსორის 3D ნათების აურა */
+        #cr-cursor-aura {
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 191, 239, 0.15) 0%, rgba(168, 85, 247, 0.06) 50%, transparent 72%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9980;
+        }
+
+        /* ლოგოს, სათაურისა და სურათის 3D ანიმაციები */
+        #header .logo {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.3s ease !important;
+        }
+        #header .logo:hover {
+            transform: scale(1.06) translateY(-2px);
+            border-color: var(--cr-accent) !important;
+            box-shadow: 0 10px 26px rgba(24, 191, 239, 0.35);
+        }
+        .post.major h1 {
+            animation: crFloatTitle 3.6s ease-in-out infinite;
+            text-shadow: 0 8px 25px rgba(24, 191, 239, 0.22);
+        }
+        @keyframes crFloatTitle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .post .image.fit {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.2), 0 0 25px rgba(24, 191, 239, 0.16);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .post .image.fit:hover {
+            box-shadow: 0 26px 56px rgba(0, 0, 0, 0.28), 0 0 38px rgba(24, 191, 239, 0.32);
+        }
+        .post .image.fit img {
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        .post .image.fit:hover img {
+            transform: scale(1.05);
+        }
+
+        /* 3D პაკეტების ვიტრინა (საწყისი, სტანდარტული, პრემიუმ) */
+        .cr-3d-packages-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+            margin: 26px 0 30px;
+            perspective: 1200px;
+        }
+        .cr-3d-pkg-card {
+            background: linear-gradient(155deg, #0b1120 0%, #111827 55%, #1e1b4b 100%);
+            color: #ffffff;
+            border: 1px solid rgba(24, 191, 239, 0.35);
+            border-radius: 14px;
+            padding: 24px 20px;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+        .cr-3d-pkg-card.featured-3d {
+            border-color: var(--cr-gold);
+            box-shadow: 0 22px 48px rgba(251, 191, 36, 0.18), 0 0 25px rgba(168, 85, 247, 0.22);
+        }
+        .cr-3d-pkg-card:hover {
+            border-color: var(--cr-accent);
+            box-shadow: 0 26px 55px rgba(24, 191, 239, 0.28);
+        }
+        .cr-3d-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 99px;
+            background: rgba(24, 191, 239, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(24, 191, 239, 0.45);
+            margin-bottom: 10px;
+            transform: translateZ(20px);
+        }
+        .cr-3d-pkg-title {
+            margin: 0 0 8px 0 !important;
+            color: #ffffff !important;
+            font-size: 1.2rem !important;
+            transform: translateZ(24px);
+        }
+        .cr-3d-pkg-price {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--cr-gold);
+            margin: 12px 0 14px 0;
+            transform: translateZ(28px);
+            text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+        }
+        .cr-3d-pkg-card ul {
+            font-size: 0.86rem;
+            color: #e2e8f0;
+            margin: 0 0 16px 18px;
+            transform: translateZ(16px);
+        }
+        .cr-3d-pkg-card ul li {
+            margin-bottom: 5px;
+        }
+        .cr-3d-pkg-card p {
+            font-size: 0.88rem;
+            color: #cbd5e1 !important;
+            line-height: 1.55;
+            transform: translateZ(14px);
+        }
+
+        /* 3D მბრუნავი კუბი კურსებისთვის */
+        .cr-cube-banner {
+            margin: 28px 0;
+            padding: 24px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #090d16 0%, #111827 60%, #1e1b4b 100%);
+            color: #ffffff;
+            border: 1px solid rgba(24, 191, 239, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        }
+        .cr-cube-scene {
+            width: 82px;
+            height: 82px;
+            perspective: 420px;
+        }
+        .cr-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: crCubeSpin 7s linear infinite;
+        }
+        .cr-cube-scene:hover .cr-cube {
+            animation-duration: 2s;
+        }
+        .cr-cube-face {
+            position: absolute;
+            width: 82px;
+            height: 82px;
+            border: 1.5px solid rgba(24, 191, 239, 0.8);
+            background: rgba(24, 191, 239, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: #ffffff;
+            box-shadow: inset 0 0 15px rgba(24, 191, 239, 0.25);
+        }
+        .cr-f-front  { transform: rotateY(0deg) translateZ(41px); }
+        .cr-f-back   { transform: rotateY(180deg) translateZ(41px); }
+        .cr-f-right  { transform: rotateY(90deg) translateZ(41px); }
+        .cr-f-left   { transform: rotateY(-90deg) translateZ(41px); }
+        .cr-f-top    { transform: rotateX(90deg) translateZ(41px); }
+        .cr-f-bottom { transform: rotateX(-90deg) translateZ(41px); }
+        @keyframes crCubeSpin {
+            0%   { transform: rotateX(-22deg) rotateY(0deg); }
+            100% { transform: rotateX(-22deg) rotateY(360deg); }
+        }
+
+        /* 3D ამოსაგდები ფანჯარა (3D Modal) */
+        #cr-3d-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.78);
+            backdrop-filter: blur(7px);
+            z-index: 99995;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            perspective: 1200px;
+        }
+        #cr-3d-modal-backdrop.open {
+            display: flex;
+            animation: crFadeIn 0.25s ease;
+        }
+        #cr-3d-modal-box {
+            position: relative;
+            max-width: 520px;
+            width: 100%;
+            background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 32px 28px 26px;
+            border: 1px solid rgba(24, 191, 239, 0.5);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 35px rgba(24, 191, 239, 0.25);
+            transform-style: preserve-3d;
+            animation: cr3dPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #cr-3d-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: transparent;
+            border: none;
+            box-shadow: none !important;
+            color: #ffffff !important;
+            font-size: 28px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 8px;
+            height: auto !important;
+        }
+        #cr-3d-modal-title {
+            margin: 0 0 10px 0;
+            color: #38bdf8 !important;
+            font-size: 1.32rem;
+            transform: translateZ(20px);
+        }
+        #cr-3d-modal-text {
+            margin: 0 0 18px 0;
+            color: #e2e8f0 !important;
+            line-height: 1.65;
+            transform: translateZ(14px);
+        }
+
+        /* სქროლვის ანიმაცია */
+        .cr-reveal {
+            opacity: 0;
+            transform: translateY(24px) rotateX(6deg);
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cr-reveal.visible {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
+
+        /* Toast */
+        #cr-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            color: #ffffff;
+            border-left: 4px solid var(--cr-accent);
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            z-index: 99999;
+            font-size: 0.9rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #cr-toast.show { transform: translateX(-50%) translateY(0); }
+
+        @keyframes crFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes cr3dPop {
+            0%   { opacity: 0; transform: rotateX(22deg) scale(0.84) translateY(28px); }
+            100% { opacity: 1; transform: rotateX(0deg) scale(1) translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="is-preload">
+
+    <!-- სქროლვის ზოლი და კურსორის 3D ნათება -->
+    <div id="cr-scroll-bar"></div>
+    <div id="cr-cursor-aura"></div>
+
+    <!-- 3D ამოსაგდები ფანჯარა -->
+    <div id="cr-3d-modal-backdrop">
+        <div id="cr-3d-modal-box">
+            <button type="button" id="cr-3d-modal-close" aria-label="დახურვა">&times;</button>
+            <h3 id="cr-3d-modal-title"></h3>
+            <p id="cr-3d-modal-text"></p>
+            <button type="button" class="button primary small" id="cr-3d-modal-ok">გასაგებია ✨</button>
+        </div>
+    </div>
+
+    <!-- Toast შეტყობინება -->
+    <div id="cr-toast"></div>
+
+    <div id="wrapper">
+
+        <!-- ლოგო -->
+        <header id="header">
+            <a href="index.html" class="logo">ჩვენი სასწავლო პლატფორმა</a>
+        </header>
+
+        <!-- მენიუ -->
+        <nav id="nav">
+            <ul class="links">
+                <li><a href="index.html">მთავარი</a></li>
+                <li><a href="generic.html">ჩვენ შესახებ</a></li>
+                <li class="active"><a href="elements.html">კურსები</a></li>
+            </ul>
+
+            <ul class="icons">
+                <li><a href="#" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
+                <li><a href="#" class="icon brands fa-facebook-f"><span class="label">Facebook</span></a></li>
+                <li><a href="#" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
+                <li><a href="#" class="icon brands fa-github"><span class="label">GitHub</span></a></li>
+            </ul>
+        </nav>
+
+        <!-- მთავარი კონტენტი -->
+        <div id="main">
+
+            <section class="post">
+
+                <header class="major">
+                    <h1>ჩვენი კურსები</h1>
+
+                    <p>
+                        შეარჩიე შენთვის სასურველი სასწავლო პაკეტი,
+                        მიიღე ახალი ცოდნა და განავითარე შენი შესაძლებლობები.
+                        ჩვენთან სწავლა მარტივი და საინტერესოა!
+                    </p>
+                </header>
+
+                <span class="image fit">
+                    <img src="images/pic01.jpg" alt="სასწავლო კურსები" />
+                </span>
+
+                <!-- 3D პაკეტების ინტერაქტიული 3D ბარათები -->
+                <div class="cr-3d-packages-wrap cr-reveal">
+                    <div class="cr-3d-pkg-card">
+                        <span class="cr-3d-badge">3D პაკეტი №1</span>
+                        <h3 class="cr-3d-pkg-title">საწყისი პაკეტი</h3>
+                        <p>სწავლა ნულიდან და ვებდიზაინის ძირითადი პრინციპები.</p>
+                        <ul>
+                            <li>HTML-ის საფუძვლები</li>
+                            <li>ვებგვერდის სტრუქტურის შექმნა</li>
+                            <li>ტექსტებისა და სურათების განთავსება</li>
+                            <li>საწყისი პრაქტიკული დავალებები</li>
+                        </ul>
+                        <div class="cr-3d-pkg-price">19.99 ₾</div>
+                        <button type="button" class="button primary small cr-3d-buy-btn" data-pkg="საწყისი პაკეტი (19.99 ₾)">შეძენა</button>
+                    </div>
+
+                    <div class="cr-3d-pkg-card featured-3d">
+                        <span class="cr-3d-badge">3D პაკეტი №2 • პოპულარული</span>
+                        <h3 class="cr-3d-pkg-title">სტანდარტული პაკეტი</h3>
+                        <p>ცოდნის გაღრმავება და უფრო საინტერესო დიზაინის აწყობა.</p>
+                        <ul>
+                            <li>HTML-ის გაღრმავებული შესწავლა</li>
+                            <li>CSS-ის საფუძვლები</li>
+                            <li>ფერებისა და სტილების გამოყენება</li>
+                            <li>ვებგვერდის დიზაინის შექმნა</li>
+                            <li>პრაქტიკული სავარჯიშოები</li>
+                        </ul>
+                        <div class="cr-3d-pkg-price">39.99 ₾</div>
+                        <button type="button" class="button primary small cr-3d-buy-btn" data-pkg="სტანდარტული პაკეტი (39.99 ₾)">შეძენა</button>
+                    </div>
+
+                    <div class="cr-3d-pkg-card">
+                        <span class="cr-3d-badge">3D პაკეტი №3 • სრული</span>
+                        <h3 class="cr-3d-pkg-title">პრემიუმ პაკეტი</h3>
+                        <p>სრულყოფილი შესწავლა და საკუთარი საიტის დამოუკიდებლად აწყობა.</p>
+                        <ul>
+                            <li>HTML-ის სრული საფუძვლები</li>
+                            <li>CSS-ის გაღრმავებული შესწავლა</li>
+                            <li>თანამედროვე ვებდიზაინი</li>
+                            <li>საიტის სხვადასხვა გვერდის შექმნა</li>
+                            <li>პრაქტიკული პროექტი</li>
+                            <li>დამატებითი სასწავლო მასალები</li>
+                        </ul>
+                        <div class="cr-3d-pkg-price">59.99 ₾</div>
+                        <button type="button" class="button primary small cr-3d-buy-btn" data-pkg="პრემიუმ პაკეტი (59.99 ₾)">შეძენა</button>
+                    </div>
+                </div>
+
+                <!-- 3D მბრუნავი კუბის ბლოკი -->
+                <div class="cr-cube-banner cr-reveal">
+                    <div class="cr-cube-scene" title="3D კუბი — მიიტანე მაუსი">
+                        <div class="cr-cube">
+                            <div class="cr-cube-face cr-f-front">3D</div>
+                            <div class="cr-cube-face cr-f-back">PRO</div>
+                            <div class="cr-cube-face cr-f-right">HTML</div>
+                            <div class="cr-cube-face cr-f-left">CSS</div>
+                            <div class="cr-cube-face cr-f-top">UI</div>
+                            <div class="cr-cube-face cr-f-bottom">3D</div>
+                        </div>
+                    </div>
+                    <div style="max-width:440px;">
+                        <h3 style="margin:0 0 6px 0; color:#38bdf8 !important;">🧊 3D სასწავლო სივრცე</h3>
+                        <p style="margin:0; color:#e2e8f0 !important; font-size:0.9rem;">ყველა პაკეტზე მაუსის მიტანისას მოქმედებს 3D დახრა, ხოლო „შეძენა“ ღილაკზე დაჭერისას იხსნება 3D ფანჯარა.</p>
+                    </div>
+                </div>
+
+                <hr />
+
+                <h2 class="cr-reveal">სასწავლო პაკეტები</h2>
+
+                <p class="cr-reveal">
+                    გთავაზობთ სხვადასხვა სასწავლო პაკეტს, რომლებიც
+                    დაგეხმარებათ ახალი უნარების შეძენასა და
+                    ცოდნის გაღრმავებაში.
+                </p>
+
+                <hr />
+
+                <!-- პირველი პაკეტი -->
+                <h2 class="cr-reveal">საწყისი პაკეტი</h2>
+
+                <p class="cr-reveal">
+                    ეს პაკეტი განკუთვნილია მათთვის, ვისაც სურს
+                    სწავლა ნულიდან დაიწყოს და გაეცნოს ვებდიზაინის
+                    ძირითად პრინციპებს.
+                </p>
+
+                <ul class="cr-reveal">
+                    <li>HTML-ის საფუძვლები</li>
+                    <li>ვებგვერდის სტრუქტურის შექმნა</li>
+                    <li>ტექსტებისა და სურათების განთავსება</li>
+                    <li>საწყისი პრაქტიკული დავალებები</li>
+                </ul>
+
+                <h3 class="cr-reveal">ფასი: 19.99 ₾</h3>
+
+                <ul class="actions cr-reveal">
+                    <li>
+                        <button type="button" class="button primary"
+                        onclick="showMessage('საწყისი პაკეტი — 19.99 ₾')">
+                            შეძენა
+                        </button>
+                    </li>
+                </ul>
+
+                <hr />
+
+                <!-- მეორე პაკეტი -->
+                <h2 class="cr-reveal">სტანდარტული პაკეტი</h2>
+
+                <p class="cr-reveal">
+                    სტანდარტული პაკეტი მათთვისაა, ვისაც სურს
+                    ვებგვერდების შექმნის ცოდნის გაღრმავება და
+                    უფრო საინტერესო დიზაინის აწყობა.
+                </p>
+
+                <ul class="cr-reveal">
+                    <li>HTML-ის გაღრმავებული შესწავლა</li>
+                    <li>CSS-ის საფუძვლები</li>
+                    <li>ფერებისა და სტილების გამოყენება</li>
+                    <li>ვებგვერდის დიზაინის შექმნა</li>
+                    <li>პრაქტიკული სავარჯიშოები</li>
+                </ul>
+
+                <h3 class="cr-reveal">ფასი: 39.99 ₾</h3>
+
+                <ul class="actions cr-reveal">
+                    <li>
+                        <button type="button" class="button primary"
+                        onclick="showMessage('სტანდარტული პაკეტი — 39.99 ₾')">
+                            შეძენა
+                        </button>
+                    </li>
+                </ul>
+
+                <hr />
+
+                <!-- მესამე პაკეტი -->
+                <h2 class="cr-reveal">პრემიუმ პაკეტი</h2>
+
+                <p class="cr-reveal">
+                    პრემიუმ პაკეტი მათთვისაა, ვისაც სურს უფრო
+                    სრულყოფილად შეისწავლოს ვებგვერდების შექმნა
+                    და დამოუკიდებლად ააწყოს საკუთარი საიტი.
+                </p>
+
+                <ul class="cr-reveal">
+                    <li>HTML-ის სრული საფუძვლები</li>
+                    <li>CSS-ის გაღრმავებული შესწავლა</li>
+                    <li>თანამედროვე ვებდიზაინი</li>
+                    <li>საიტის სხვადასხვა გვერდის შექმნა</li>
+                    <li>პრაქტიკული პროექტი</li>
+                    <li>დამატებითი სასწავლო მასალები</li>
+                </ul>
+
+                <h3 class="cr-reveal">ფასი: 59.99 ₾</h3>
+
+                <ul class="actions cr-reveal">
+                    <li>
+                        <button type="button" class="button primary"
+                        onclick="showMessage('პრემიუმ პაკეტი — 59.99 ₾')">
+                            შეძენა
+                        </button>
+                    </li>
+                </ul>
+
+                <hr />
+
+                <!-- დამატებითი ინფორმაცია -->
+                <h2 class="cr-reveal">რატომ უნდა აირჩიო ჩვენი კურსები?</h2>
+
+                <ul class="cr-reveal">
+                    <li>მარტივი და გასაგები სწავლება</li>
+                    <li>პრაქტიკული დავალებები</li>
+                    <li>ცოდნის ეტაპობრივი განვითარება</li>
+                    <li>საინტერესო სასწავლო მასალები</li>
+                </ul>
+
+                <blockquote class="cr-reveal">
+                    დაიწყე დღესვე, ისწავლე ახალი და შექმენი
+                    საკუთარი წარმატების გზა!
+                </blockquote>
+
+            </section>
+
+        </div>
+
+        <!-- ქვედა ნაწილი -->
+        <footer id="footer">
+
+            <section>
+                <form method="post" action="#">
+                    <div class="fields">
+
+                        <div class="field">
+                            <label for="name">სახელი</label>
+                            <input type="text" name="name" id="name" />
+                        </div>
+
+                        <div class="field">
+                            <label for="email">ელფოსტა</label>
+                            <input type="email" name="email" id="email" />
+                        </div>
+
+                        <div class="field">
+                            <label for="message">შეტყობინება</label>
+                            <textarea name="message" id="message" rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                    <ul class="actions">
+                        <li>
+                            <input type="submit" value="შეტყობინების გაგზავნა" />
+                        </li>
+                    </ul>
+                </form>
+            </section>
+
+            <section class="split contact">
+
+                <section class="alt">
+                    <h3>მისამართი</h3>
+                    <p>საქართველო</p>
+                </section>
+
+                <section>
+                    <h3>ტელეფონი</h3>
+                    <p><a href="#">ტელეფონის ნომერი</a></p>
+                </section>
+
+                <section>
+                    <h3>ელფოსტა</h3>
+                    <p><a href="#">ელფოსტის მისამართი</a></p>
+                </section>
+
+                <section>
+                    <h3>სოციალური ქსელები</h3>
+                    <ul class="icons alt">
+                        <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
+                        <li><a href="#" class="icon brands alt fa-instagram"><span class="label">Instagram</span></a></li>
+                        <li><a href="#" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
+                    </ul>
+                </section>
+
+            </section>
+        </footer>
+
+        <!-- საავტორო უფლებები -->
+        <div id="copyright">
+            <ul>
+                <li>&copy; ჩვენი სასწავლო პლატფორმა</li>
+                <li>დიზაინი: <a href="https://html5up.net">HTML5 UP</a></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- 3D შეძენის ფანჯარა და სკრიპტები -->
+    <script>
+        function showMessage(pkgLabel) {
+            var backdrop = document.getElementById("cr-3d-modal-backdrop");
+            var titleEl = document.getElementById("cr-3d-modal-title");
+            var textEl = document.getElementById("cr-3d-modal-text");
+            if (backdrop && titleEl && textEl) {
+                titleEl.textContent = pkgLabel ? ("🛒 " + pkgLabel) : "🛒 შეძენის სისტემა";
+                textEl.textContent = "ეს სისტემა მალე დაემატება! მადლობა, რომ აირჩიეთ ჩვენი სასწავლო კურსები.";
+                backdrop.classList.add("open");
+            } else {
+                alert("ეს სისტემა მალე დაემატება!");
+            }
+        }
+
+        (function () {
+            var backdrop = document.getElementById("cr-3d-modal-backdrop");
+            var modalBox = document.getElementById("cr-3d-modal-box");
+            var closeBtn = document.getElementById("cr-3d-modal-close");
+            var okBtn = document.getElementById("cr-3d-modal-ok");
+            var toastEl = document.getElementById("cr-toast");
+            var toastTimer = null;
+
+            function showToast(msg) {
+                if (!toastEl) return;
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove("show");
+                }, 2800);
+            }
+
+            // 3D პაკეტის ბარათების ღილაკები
+            document.querySelectorAll(".cr-3d-buy-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    showMessage(btn.getAttribute("data-pkg") || "");
+                });
+            });
+
+            // 3D ბარათების ინტერაქტიული დახრა
+            document.querySelectorAll(".cr-3d-pkg-card").forEach(function (card) {
+                card.addEventListener("mousemove", function (e) {
+                    var r = card.getBoundingClientRect();
+                    var px = (e.clientX - r.left) / r.width - 0.5;
+                    var py = (e.clientY - r.top) / r.height - 0.5;
+                    card.style.transform = "rotateY(" + (px * 16) + "deg) rotateX(" + (-py * 16) + "deg) translateZ(10px)";
+                });
+                card.addEventListener("mouseleave", function () {
+                    card.style.transform = "";
+                });
+            });
+
+            // 3D ფანჯრის შიგნით 3D დახრა
+            if (modalBox) {
+                modalBox.addEventListener("mousemove", function (e) {
+                    var r = modalBox.getBoundingClientRect();
+                    var x = (e.clientX - r.left) / r.width - 0.5;
+                    var y = (e.clientY - r.top) / r.height - 0.5;
+                    modalBox.style.transform = "rotateY(" + (x * 8) + "deg) rotateX(" + (-y * 8) + "deg)";
+                });
+                modalBox.addEventListener("mouseleave", function () {
+                    modalBox.style.transform = "";
+                });
+            }
+
+            function close3dModal() {
+                if (backdrop) backdrop.classList.remove("open");
+            }
+            if (closeBtn) closeBtn.addEventListener("click", close3dModal);
+            if (okBtn) okBtn.addEventListener("click", close3dModal);
+            if (backdrop) {
+                backdrop.addEventListener("click", function (e) {
+                    if (e.target === backdrop) close3dModal();
+                });
+            }
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") close3dModal();
+            });
+
+            // სქროლვის პროგრესი და Reveal ანიმაცია
+            var scrollBar = document.getElementById("cr-scroll-bar");
+            var reveals = document.querySelectorAll(".cr-reveal");
+            function onScroll() {
+                var st = window.scrollY || document.documentElement.scrollTop;
+                var dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollBar) scrollBar.style.width = (dh > 0 ? (st / dh) * 100 : 0) + "%";
+                reveals.forEach(function (el) {
+                    if (el.getBoundingClientRect().top < window.innerHeight - 40) {
+                        el.classList.add("visible");
+                    }
+                });
+            }
+            window.addEventListener("scroll", onScroll);
+            onScroll();
+
+            // კურსორის აურა
+            var aura = document.getElementById("cr-cursor-aura");
+            document.addEventListener("mousemove", function (e) {
+                if (aura) {
+                    aura.style.left = e.clientX + "px";
+                    aura.style.top = e.clientY + "px";
+                }
+            });
+
+            // ფორმის გაგზავნის შეტყობინება
+            var form = document.querySelector("#footer form");
+            if (form) {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    showToast("შეტყობინება წარმატებით გაიგზავნა ✅");
+                    form.reset();
+                });
+            }
+        })();
+    </script>
+
+    <!-- სკრიპტები -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/jquery.scrollex.min.js"></script>
+    <script src="assets/js/jquery.scrolly.min.js"></script>
+    <script src="assets/js/browser.min.js"></script>
+    <script src="assets/js/breakpoints.min.js"></script>
+    <script src="assets/js/util.js"></script>
+    <script src="assets/js/main.js"></script>
+
+</body>
+</html>

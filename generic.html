@@ -1,0 +1,600 @@
+<!DOCTYPE HTML>
+<html lang="ka">
+<head>
+    <title>ჩვენ შესახებ</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+    <style>
+        :root {
+            --ab-accent: #18bfef;
+            --ab-accent-2: #a855f7;
+        }
+
+        /* სქროლვის პროგრესის ხაზი */
+        #ab-scroll-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--ab-accent), var(--ab-accent-2), #ec4899);
+            z-index: 99980;
+            box-shadow: 0 0 12px rgba(24, 191, 239, 0.75);
+        }
+
+        /* კურსორის 3D/ნათების აურა */
+        #ab-cursor-aura {
+            position: fixed;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 191, 239, 0.14) 0%, rgba(168, 85, 247, 0.05) 50%, transparent 72%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9980;
+        }
+
+        /* სათაურისა და ლოგოს ანიმაციები */
+        #header .logo {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.3s ease !important;
+        }
+        #header .logo:hover {
+            transform: scale(1.06) translateY(-2px);
+            border-color: var(--ab-accent) !important;
+            box-shadow: 0 10px 26px rgba(24, 191, 239, 0.35);
+        }
+        .post.major h1 {
+            animation: abTitleFloat 3.8s ease-in-out infinite;
+            text-shadow: 0 8px 24px rgba(24, 191, 239, 0.18);
+        }
+        @keyframes abTitleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* მთავარი სურათის 3D ჩარჩო და ნათება */
+        .post .image.main {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18), 0 0 25px rgba(24, 191, 239, 0.15);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .post .image.main:hover {
+            box-shadow: 0 26px 55px rgba(0, 0, 0, 0.25), 0 0 35px rgba(24, 191, 239, 0.3);
+        }
+        .post .image.main img {
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        .post .image.main:hover img {
+            transform: scale(1.05);
+        }
+
+        /* პარაგრაფების გლუვი ანიმაცია */
+        .ab-anim-item {
+            opacity: 0;
+            transform: translateY(24px) rotateX(8deg);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ab-anim-item.show {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
+
+        /* 3D ბარათების / ფანჯრების სექცია გვერდზე */
+        #ab-3d-showcase {
+            margin: 34px 0 16px;
+            padding: 28px 22px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #0b1120 0%, #111827 55%, #1e1b4b 100%);
+            color: #ffffff;
+            border: 1px solid rgba(24, 191, 239, 0.35);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.25);
+        }
+        #ab-3d-showcase h3, #ab-3d-showcase p {
+            color: #ffffff !important;
+        }
+        .ab-3d-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+            perspective: 1100px;
+        }
+        .ab-3d-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(24, 191, 239, 0.3);
+            border-radius: 12px;
+            padding: 20px 18px;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .ab-3d-card:hover {
+            border-color: var(--ab-accent);
+            box-shadow: 0 18px 36px rgba(24, 191, 239, 0.25);
+        }
+        .ab-3d-card-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            transform: translateZ(26px);
+            display: inline-block;
+        }
+        .ab-3d-card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            transform: translateZ(20px);
+            color: #38bdf8 !important;
+        }
+        .ab-3d-card-desc {
+            font-size: 0.86rem;
+            line-height: 1.5;
+            opacity: 0.9;
+            transform: translateZ(14px);
+            margin: 0 !important;
+        }
+
+        /* 3D მბრუნავი კუბის ვიჯეტი */
+        .ab-cube-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .ab-cube-scene {
+            width: 84px;
+            height: 84px;
+            perspective: 420px;
+        }
+        .ab-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: abCubeRotate 7s linear infinite;
+        }
+        .ab-cube-scene:hover .ab-cube {
+            animation-duration: 2.2s;
+        }
+        .ab-cube-face {
+            position: absolute;
+            width: 84px;
+            height: 84px;
+            border: 1.5px solid rgba(24, 191, 239, 0.75);
+            background: rgba(24, 191, 239, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-weight: 900;
+            font-size: 1rem;
+            color: #ffffff;
+            box-shadow: inset 0 0 16px rgba(24, 191, 239, 0.25);
+        }
+        .ab-face-front  { transform: rotateY(0deg) translateZ(42px); }
+        .ab-face-back   { transform: rotateY(180deg) translateZ(42px); }
+        .ab-face-right  { transform: rotateY(90deg) translateZ(42px); }
+        .ab-face-left   { transform: rotateY(-90deg) translateZ(42px); }
+        .ab-face-top    { transform: rotateX(90deg) translateZ(42px); }
+        .ab-face-bottom { transform: rotateX(-90deg) translateZ(42px); }
+
+        @keyframes abCubeRotate {
+            0%   { transform: rotateX(-20deg) rotateY(0deg); }
+            100% { transform: rotateX(-20deg) rotateY(360deg); }
+        }
+
+        /* 3D ამოსაგდები ფანჯარა (3D Modal Window) */
+        #ab-3d-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.78);
+            backdrop-filter: blur(7px);
+            z-index: 99995;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            perspective: 1200px;
+        }
+        #ab-3d-modal-backdrop.open {
+            display: flex;
+            animation: abFadeIn 0.25s ease;
+        }
+        #ab-3d-modal-box {
+            position: relative;
+            max-width: 540px;
+            width: 100%;
+            background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 32px 28px 26px;
+            border: 1px solid rgba(24, 191, 239, 0.5);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 35px rgba(24, 191, 239, 0.25);
+            transform-style: preserve-3d;
+            animation: ab3dWindowIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #ab-3d-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: transparent;
+            border: none;
+            box-shadow: none !important;
+            color: #ffffff !important;
+            font-size: 28px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 8px;
+            height: auto !important;
+        }
+        #ab-3d-modal-title {
+            margin: 0 0 12px 0;
+            color: #38bdf8 !important;
+            font-size: 1.35rem;
+            transform: translateZ(20px);
+        }
+        #ab-3d-modal-text {
+            margin: 0 0 20px 0;
+            color: #e2e8f0 !important;
+            line-height: 1.65;
+            transform: translateZ(14px);
+        }
+
+        /* Toast */
+        #ab-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            color: #ffffff;
+            border-left: 4px solid var(--ab-accent);
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            z-index: 99999;
+            font-size: 0.9rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #ab-toast.show { transform: translateX(-50%) translateY(0); }
+
+        @keyframes abFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes ab3dWindowIn {
+            0%   { opacity: 0; transform: rotateX(22deg) scale(0.84) translateY(28px); }
+            100% { opacity: 1; transform: rotateX(0deg) scale(1) translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="is-preload">
+
+    <!-- სქროლვის ზოლი და კურსორის 3D აურა -->
+    <div id="ab-scroll-bar"></div>
+    <div id="ab-cursor-aura"></div>
+
+    <!-- 3D ამოსაგდები ფანჯარა -->
+    <div id="ab-3d-modal-backdrop">
+        <div id="ab-3d-modal-box">
+            <button type="button" id="ab-3d-modal-close" aria-label="დახურვა">&times;</button>
+            <h3 id="ab-3d-modal-title"></h3>
+            <p id="ab-3d-modal-text"></p>
+            <button type="button" class="button primary small" id="ab-3d-modal-ok">გასაგებია ✨</button>
+        </div>
+    </div>
+
+    <!-- Toast შეტყობინება -->
+    <div id="ab-toast"></div>
+
+    <div id="wrapper">
+
+        <!-- სათაური -->
+        <header id="header">
+            <a href="index.html" class="logo">ჩვენი პროექტი</a>
+        </header>
+
+        <!-- ნავიგაცია -->
+        <nav id="nav">
+            <ul class="links">
+                <li><a href="index.html">მთავარი</a></li>
+                <li class="active"><a href="generic.html">ჩვენ შესახებ</a></li>
+                <li><a href="elements.html">კურსები</a></li>
+            </ul>
+
+            <ul class="icons">
+                <li><a href="#" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
+                <li><a href="#" class="icon brands fa-facebook-f"><span class="label">Facebook</span></a></li>
+                <li><a href="#" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
+                <li><a href="#" class="icon brands fa-github"><span class="label">GitHub</span></a></li>
+            </ul>
+        </nav>
+
+        <!-- მთავარი ნაწილი -->
+        <div id="main">
+
+            <section class="post">
+
+                <header class="major">
+                    <span class="date">ჩვენი პროექტი</span>
+
+                    <h1>ჩვენ შესახებ</h1>
+
+                    <p>
+                        ჩვენ ვართ მოსწავლეები, რომლებმაც შევქმენით ვებგვერდი
+                        HTML-ისა და CSS-ის გამოყენებით. ჩვენი მიზანია
+                        მიღებული ცოდნის პრაქტიკაში გამოყენება და საინტერესო,
+                        ფუნქციური და ვიზუალურად მიმზიდველი საიტის შექმნა.
+                    </p>
+                </header>
+
+                <div class="image main">
+                    <img src="images/pic01.jpg" alt="ჩვენი პროექტი" />
+                </div>
+
+                <p class="ab-anim-item">
+                    ეს ვებგვერდი ჩვენი სასწავლო პროექტის ნაწილია.
+                    მუშაობის პროცესში გამოვიყენეთ HTML და CSS პროგრამირების
+                    ენები, რომელთა დახმარებითაც შევქმენით საიტის სტრუქტურა
+                    და ვიზუალური დიზაინი.
+                </p>
+
+                <p class="ab-anim-item">
+                    პროექტის ფარგლებში შევისწავლეთ ვებგვერდის შექმნის
+                    ძირითადი პრინციპები, გვერდების ერთმანეთთან დაკავშირება,
+                    ტექსტების, სურათებისა და სხვადასხვა ელემენტის განთავსება.
+                    ასევე გავეცანით საიტის სტილის შეცვლისა და დიზაინის
+                    გაუმჯობესების მეთოდებს.
+                </p>
+
+                <p class="ab-anim-item">
+                    ჩვენი საიტი შედგება რამდენიმე ძირითადი ნაწილისგან:
+                    მთავარი გვერდისგან, სადაც განთავსებულია პროექტის
+                    ძირითადი ინფორმაცია, ჩვენ შესახებ გვერდისგან და
+                    ინსტრუქციების გვერდისგან, სადაც მოცემულია საჭირო
+                    ინფორმაცია და განმარტებები.
+                </p>
+
+                <p class="ab-anim-item">
+                    ამ პროექტის შექმნით მივიღეთ ახალი გამოცდილება,
+                    განვივითარეთ შემოქმედებითი და ტექნიკური უნარები
+                    და უკეთ გავიგეთ, როგორ იქმნება თანამედროვე ვებგვერდები.
+                    მადლობა ყურადღებისთვის!
+                </p>
+
+                <!-- დამატებული 3D ბარათებისა და 3D კუბის ბლოკი -->
+                <div id="ab-3d-showcase" class="ab-anim-item">
+                    <h3 style="margin:0 0 6px 0;">🧊 3D ინტერაქტიული ფანჯრები და ანიმაციები</h3>
+                    <p style="margin:0; opacity:0.85; font-size:0.9rem;">მიიტანე მაუსი 3D ბარათებზე და დააჭირე — გაიხსნება 3D ფანჯარა.</p>
+
+                    <div class="ab-3d-grid">
+                        <div class="ab-3d-card" data-modal-title="💻 HTML და CSS პრაქტიკა" data-modal-text="პროექტის ფარგლებში რეალურად გამოვიყენეთ HTML სტრუქტურა და CSS სტილები, ანიმაციები და 3D ტრანსფორმაციები.">
+                            <div class="ab-3d-card-icon">💻</div>
+                            <div class="ab-3d-card-title">HTML &amp; CSS 3D</div>
+                            <p class="ab-3d-card-desc">სტრუქტურა, დიზაინი და მოცულობითი ანიმაციები.</p>
+                        </div>
+
+                        <div class="ab-3d-card" data-modal-title="🚀 გუნდური სწავლა და კრეატივი" data-modal-text="ერთად შევქმენით საინტერესო და ფუნქციური გვერდები, სადაც თითოეული ელემენტი ცოცხლად რეაგირებს მოქმედებაზე.">
+                            <div class="ab-3d-card-icon">🚀</div>
+                            <div class="ab-3d-card-title">გუნდი &amp; იდეები</div>
+                            <p class="ab-3d-card-desc">ახალი უნარების განვითარება და პრაქტიკული გამოცდილება.</p>
+                        </div>
+
+                        <div class="ab-3d-card" data-modal-title="✨ ინტერაქტიული 3D ფანჯრები" data-modal-text="ეს 3D ფანჯარა ამოდის perspective და rotateX/rotateY ანიმაციით — შეგიძლიათ დახუროთ ღილაკით, გარეთ დაჭერით ან Esc-ით.">
+                            <div class="ab-3d-card-icon">✨</div>
+                            <div class="ab-3d-card-title">3D ფანჯრის ეფექტი</div>
+                            <p class="ab-3d-card-desc">მოცულობითი გამოჩენა და 3D დახრის რეაქცია მაუსზე.</p>
+                        </div>
+                    </div>
+
+                    <div class="ab-cube-stage">
+                        <div class="ab-cube-scene" title="3D კუბი — მიიტანე მაუსი აჩქარებისთვის">
+                            <div class="ab-cube">
+                                <div class="ab-cube-face ab-face-front">3D</div>
+                                <div class="ab-cube-face ab-face-back">WEB</div>
+                                <div class="ab-cube-face ab-face-right">HTML</div>
+                                <div class="ab-cube-face ab-face-left">CSS</div>
+                                <div class="ab-cube-face ab-face-top">UI</div>
+                                <div class="ab-cube-face ab-face-bottom">UX</div>
+                            </div>
+                        </div>
+                        <div style="max-width:420px; text-align:left;">
+                            <strong style="color:#38bdf8; display:block; margin-bottom:4px;">3D მოცულობითი კუბი</strong>
+                            <span style="font-size:0.86rem; opacity:0.88;">უწყვეტად ბრუნავს სივრცეში — მაუსის მიტანისას ჩქარდება.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- ქვედა ნაწილი -->
+        <footer id="footer">
+
+            <section>
+                <form method="post" action="#">
+                    <div class="fields">
+
+                        <div class="field">
+                            <label for="name">სახელი</label>
+                            <input type="text" name="name" id="name" />
+                        </div>
+
+                        <div class="field">
+                            <label for="email">ელფოსტა</label>
+                            <input type="text" name="email" id="email" />
+                        </div>
+
+                        <div class="field">
+                            <label for="message">შეტყობინება</label>
+                            <textarea name="message" id="message" rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                    <ul class="actions">
+                        <li><input type="submit" value="შეტყობინების გაგზავნა" /></li>
+                    </ul>
+                </form>
+            </section>
+
+            <section class="split contact">
+
+                <section class="alt">
+                    <h3>მისამართი</h3>
+                    <p>საქართველო</p>
+                </section>
+
+                <section>
+                    <h3>ტელეფონი</h3>
+                    <p><a href="#">ტელეფონის ნომერი</a></p>
+                </section>
+
+                <section>
+                    <h3>ელფოსტა</h3>
+                    <p><a href="#">ელფოსტის მისამართი</a></p>
+                </section>
+
+                <section>
+                    <h3>სოციალური ქსელები</h3>
+                    <ul class="icons alt">
+                        <li><a href="#" class="icon brands alt fa-twitter"><span class="label">Twitter</span></a></li>
+                        <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
+                        <li><a href="#" class="icon brands alt fa-instagram"><span class="label">Instagram</span></a></li>
+                        <li><a href="#" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
+                    </ul>
+                </section>
+
+            </section>
+        </footer>
+
+        <!-- საავტორო უფლებები -->
+        <div id="copyright">
+            <ul>
+                <li>&copy; ჩვენი პროექტი</li>
+                <li>დიზაინი: <a href="https://html5up.net">HTML5 UP</a></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- სკრიპტები -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/jquery.scrollex.min.js"></script>
+    <script src="assets/js/jquery.scrolly.min.js"></script>
+    <script src="assets/js/browser.min.js"></script>
+    <script src="assets/js/breakpoints.min.js"></script>
+    <script src="assets/js/util.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        (function () {
+            var toastEl = document.getElementById("ab-toast");
+            var toastTimer = null;
+            function showToast(msg) {
+                if (!toastEl) return;
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove("show");
+                }, 2800);
+            }
+
+            // 3D ბარათების ინტერაქტიული დახრა და ფანჯრის გახსნა
+            var backdrop = document.getElementById("ab-3d-modal-backdrop");
+            var modalBox = document.getElementById("ab-3d-modal-box");
+            var modalTitle = document.getElementById("ab-3d-modal-title");
+            var modalText = document.getElementById("ab-3d-modal-text");
+            var closeBtn = document.getElementById("ab-3d-modal-close");
+            var okBtn = document.getElementById("ab-3d-modal-ok");
+
+            document.querySelectorAll(".ab-3d-card").forEach(function (card) {
+                card.addEventListener("mousemove", function (e) {
+                    var r = card.getBoundingClientRect();
+                    var px = (e.clientX - r.left) / r.width - 0.5;
+                    var py = (e.clientY - r.top) / r.height - 0.5;
+                    card.style.transform = "rotateY(" + (px * 18) + "deg) rotateX(" + (-py * 18) + "deg) translateZ(10px)";
+                });
+                card.addEventListener("mouseleave", function () {
+                    card.style.transform = "";
+                });
+                card.addEventListener("click", function () {
+                    if (modalTitle) modalTitle.textContent = card.getAttribute("data-modal-title") || "3D ფანჯარა";
+                    if (modalText) modalText.textContent = card.getAttribute("data-modal-text") || "";
+                    if (backdrop) backdrop.classList.add("open");
+                });
+            });
+
+            // 3D ფანჯრის შიგნით მაუსზე 3D მოძრაობა
+            if (modalBox) {
+                modalBox.addEventListener("mousemove", function (e) {
+                    var r = modalBox.getBoundingClientRect();
+                    var x = (e.clientX - r.left) / r.width - 0.5;
+                    var y = (e.clientY - r.top) / r.height - 0.5;
+                    modalBox.style.transform = "rotateY(" + (x * 8) + "deg) rotateX(" + (-y * 8) + "deg)";
+                });
+                modalBox.addEventListener("mouseleave", function () {
+                    modalBox.style.transform = "";
+                });
+            }
+
+            function close3dModal() {
+                if (backdrop) backdrop.classList.remove("open");
+            }
+            if (closeBtn) closeBtn.addEventListener("click", close3dModal);
+            if (okBtn) okBtn.addEventListener("click", close3dModal);
+            if (backdrop) {
+                backdrop.addEventListener("click", function (e) {
+                    if (e.target === backdrop) close3dModal();
+                });
+            }
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") close3dModal();
+            });
+
+            // სქროლვის პროგრესი და ელემენტების გამოჩენის ანიმაცია
+            var scrollBar = document.getElementById("ab-scroll-bar");
+            var animItems = document.querySelectorAll(".ab-anim-item");
+            function onScroll() {
+                var st = window.scrollY || document.documentElement.scrollTop;
+                var dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (scrollBar) scrollBar.style.width = (dh > 0 ? (st / dh) * 100 : 0) + "%";
+                animItems.forEach(function (el) {
+                    if (el.getBoundingClientRect().top < window.innerHeight - 40) {
+                        el.classList.add("show");
+                    }
+                });
+            }
+            window.addEventListener("scroll", onScroll);
+            onScroll();
+
+            // კურსორის აურა
+            var aura = document.getElementById("ab-cursor-aura");
+            document.addEventListener("mousemove", function (e) {
+                if (aura) {
+                    aura.style.left = e.clientX + "px";
+                    aura.style.top = e.clientY + "px";
+                }
+            });
+
+            // ფორმის გაგზავნის შეტყობინება
+            var form = document.querySelector("#footer form");
+            if (form) {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    showToast("შეტყობინება წარმატებით გაიგზავნა ✅");
+                    form.reset();
+                });
+            }
+        })();
+    </script>
+
+</body>
+</html>
